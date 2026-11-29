@@ -1,0 +1,155 @@
+"""Synthetic tests for candidate preregistration support infrastructure."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import pathlib
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def load_module(name: str, relative: str):
+    path = ROOT / relative
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+panel = load_module("kmpanel", "scripts/build_known_membership_panel.py")
+contamination = load_module(
+    "kmcontam", "scripts/audit_known_membership_contamination.py"
+)
+envlock = load_module(
+    "kmenv", "scripts/build_known_membership_environment_lock.py"
+)
+
+
+def family(family_id: str, source_type: str, groups: list[str]):
+    return {
+        "family_id": family_id,
+        "source_type": source_type,
+        "provider": None,
+        "model_name": family_id,
+        "model_version": "v1",
+        "source_group_ids": groups,
+    }
+
+
+class PanelBuilderTests(unittest.TestCase):
+    def test_panel_is_deterministic_and_exact_geometry(self) -> None:
+        groups = [f"g{i:04d}" for i in range(3200)]
+        payload = {
+            "families": [
+                family("human", "human", groups),
+                *[
+                    family(f"new-{i}", "machine", groups)
+                    for i in range(9)
+                ],
+            ]
+        }
+        a = panel.build_panel(payload, "public-seed")
+        b = panel.build_panel(payload, "public-seed")
+        self.assertEqual(a, b)
+        self.assertEqual(len(a["family_panel"]), 7)
+        self.assertEqual(len(a["common_source_groups"]), 3000)
+        self.assertEqual(a["role_counts"], {
+            "train": 1536,
+            "certificate": 864,
+            "test": 600,
+        })
+        self.assertEqual(
+            {role: list(a["roles"].values()).count(role)
+             for role in panel.ROLE_COUNTS},
+            a["role_counts"],
+        )
+
+    def test_raid_machine_family_is_ineligible(self) -> None:
+        groups = [f"g{i:04d}" for i in range(3100)]
+        payload = {
+            "families": [
+                family("human", "human", groups),
+                family("chatgpt", "machine", groups),
+                *[
+                    family(f"new-{i}", "machine", groups)
+                    for i in range(5)
+                ],
+            ]
+        }
+        with self.assertRaises(ValueError):
+            panel.build_panel(payload, "seed")
+
+    def test_common_group_requirement_is_fail_closed(self) -> None:
+        base = [f"g{i:04d}" for i in range(3100)]
+        shifted = [f"x{i:04d}" for i in range(3100)]
+        payload = {
+            "families": [
+                family("human", "human", base),
+                family("new-0", "machine", shifted),
+                *[
+                    family(f"new-{i}", "machine", base)
+                    for i in range(1, 6)
+                ],
+            ]
+        }
+        with self.assertRaises(ValueError):
+            panel.build_panel(payload, "seed")
+
+
+class ContaminationAuditTests(unittest.TestCase):
+    def test_hash_only_overlap_detection(self) -> None:
+        dev = {
+            "family_panel": [
+                {"family_id": "old-a", "source_type": "machine"}
+            ],
+            "records": [
+                {
+                    "content_sha256": "a" * 64,
+                    "prompt_sha256": "b" * 64,
+                    "source_id": "source-1",
+                }
+            ],
+        }
+        confirm = {
+            "family_panel": [
+                {"family_id": "new-a", "source_type": "machine"}
+            ],
+            "records": [
+                {
+                    "content_sha256": "a" * 64,
+                    "prompt_sha256": "c" * 64,
+                    "source_id": "source-2",
+                }
+            ],
+        }
+        result = contamination.audit(dev, confirm)
+        self.assertEqual(result["overlaps"]["content_sha256"]["count"], 1)
+        self.assertFalse(result["exact_content_overlap_pass"])
+        self.assertTrue(result["machine_family_disjoint_pass"])
+        encoded = json.dumps(result)
+        self.assertNotIn("source-1", encoded)
+        self.assertNotIn("source-2", encoded)
+
+
+class EnvironmentLockTests(unittest.TestCase):
+    def test_lock_contains_hashes_and_scientific_config(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "x.txt"
+            path.write_text("fixture\n", encoding="utf-8")
+            result = envlock.build([path])
+            self.assertEqual(
+                result["schema"], "known-membership-environment-lock-v0.1"
+            )
+            self.assertEqual(len(result["files"][path.as_posix()]), 64)
+            self.assertEqual(
+                result["scientific_config"]["matched_geometry"]["certificate"],
+                864,
+            )
+            self.assertIn("scikit-learn", result["packages"])
+
+
+if __name__ == "__main__":
+    unittest.main()
