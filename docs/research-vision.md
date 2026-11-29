@@ -1,8 +1,13 @@
+> **VISION DOCUMENT / NOT A CURRENT CAPABILITY CLAIM.** The canonical
+> scientific status is `docs/current-state-summary.md`. Terms describing
+> lineage, provenance, attribution, or future modules below are research
+> questions unless separately validated.
+
 # CogniPrint research vision
 
 ## One-sentence thesis
 
-**CogniPrint is an open research programme for cognitive provenance: studying what measurable traces survive through human-and-model production chains, where the process changes, and what evidence is sufficient to support — or refuse — a provenance hypothesis.**
+**CogniPrint is an open research programme for evidence-bounded text measurement and provenance interfaces: studying what measurable traces survive through human-and-model production chains, where the process changes, and which claims require independent authenticated evidence.**
 
 Current scientific readiness remains `descriptive_only`.
 
@@ -18,7 +23,7 @@ The scientifically useful question is therefore not simply whether AI appeared s
 
 > **What production process is consistent with the evidence we have, where did the statistical regime change, and what remains unknown?**
 
-CogniPrint calls this research direction **cognitive provenance**. The term is used here as a research concept, not as a claim that text alone contains complete or authenticated provenance.
+Historically, project drafts called this direction **cognitive provenance**. That phrase is now treated as legacy shorthand only: text-derived measurements are not authenticated provenance.
 
 ## Evidence, not verdicts
 
@@ -44,13 +49,13 @@ The design principle is:
 
 This is a forensic-style evidence discipline, not a claim that the current software is a validated legal-forensics instrument.
 
-## The fingerprint idea
+## The statistical-profile idea
 
 CogniPrint uses the fingerprint metaphor carefully.
 
 A biological fingerprint is not the right mathematical analogy for uniqueness. Neural models do not necessarily leave a single permanent, collision-free signature in every output. Prompts, sampling parameters, fine-tuning, language, domain, post-editing, and model updates can all change observable patterns.
 
-For CogniPrint, a **fingerprint** means a reproducible vector or ensemble of measurable properties that can be compared across controlled datasets.
+For current scientific writing, the preferred term is **statistical text profile**: a reproducible vector or ensemble of measurable properties that can be compared across controlled datasets. Older project material may use “fingerprint” as historical shorthand; it does not imply uniqueness or identity.
 
 The central scientific question is:
 
@@ -78,7 +83,7 @@ Such a result must carry:
 
 Generation lineage is a research target. It is not a current validated capability.
 
-## Layer 1 — descriptive fingerprinting
+## Layer 1 — descriptive text profiling
 
 **Status: implemented in the current public release.**
 
@@ -302,8 +307,8 @@ CogniPrint should keep these principles visible in every public description:
 4. **UNKNOWN is a first-class class.** Closed-set success must not force an open-world label.
 5. **Closed-set attribution is not open-world attribution.**
 6. **Human editing is part of the production process, not noise to ignore.**
-7. **Provenance metadata and content fingerprints are complementary evidence classes.**
-8. **Negative results are valuable.** A failed fingerprint narrows the science.
+7. **Provenance metadata and content-derived profiles and authenticated provenance are distinct evidence classes.**
+8. **Negative results are valuable.** A failed profile or detector hypothesis narrows the science.
 9. **No actor inference without actor evidence.**
 10. **Reproducibility is a feature.** Public claims should map to code, data, configuration, and evaluation artifacts.
 
@@ -320,7 +325,7 @@ These references motivate the research direction; they do not validate CogniPrin
 
 ## Grant-ready research packages
 
-### WP1 — Open model-fingerprint benchmark
+### WP1 — Open model-family information benchmark
 
 Run Attribution Challenge 001 with preregistered data, baselines, calibration, open-world evaluation, and failure reporting.
 
@@ -328,7 +333,7 @@ Run Attribution Challenge 001 with preregistered data, baselines, calibration, o
 
 Create controlled revision chains and evaluate change-point or span-level intervention detection.
 
-### WP3 — Fingerprint registry and drift
+### WP3 — Statistical-profile registry and drift
 
 Build versioned reference fingerprints and measure temporal/model-update drift.
 
@@ -344,7 +349,7 @@ Each work package can produce a useful scientific result even if the central att
 
 ## Current public claim
 
-As of the current release, CogniPrint is a **descriptive, reproducible statistical text-profile framework** plus an open research programme toward cognitive provenance for synthetic digital artifacts.
+As of the current release, CogniPrint is a **descriptive, reproducible statistical text-profile framework** plus an open research programme on evidence-bounded attribution and authenticated provenance interfaces.
 
 It does **not** currently identify the exact model, reconstruct a generation lineage, identify an author/commissioner, or provide forensic proof.
 
