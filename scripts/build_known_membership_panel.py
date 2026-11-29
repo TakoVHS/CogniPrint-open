@@ -1,0 +1,171 @@
+"""Outcome-blind family-panel and role builder for candidate replication v0.2.
+
+Input is metadata only: family ids and source-group ids.  No raw text, detector
+scores, labels beyond source class identity, or outcome statistics are read.
+
+The candidate matched geometry requires:
+- one human source class;
+- six machine families absent from the RAID development machine set;
+- at least 3,000 source groups common to all seven selected classes;
+- exact roles 1,536 train / 864 certificate / 600 test.
+
+This is candidate infrastructure only and is not active until human review and
+Research Lock.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+
+RAID_MACHINE_FAMILIES = frozenset(
+    {
+        "chatgpt",
+        "gpt4",
+        "cohere-chat",
+        "llama-chat",
+        "mistral-chat",
+        "mpt-chat",
+    }
+)
+
+ROLE_COUNTS = {
+    "train": 1536,
+    "certificate": 864,
+    "test": 600,
+}
+
+
+def key(seed: str, namespace: str, value: str) -> str:
+    return hashlib.sha256(
+        f"{seed}\x1f{namespace}\x1f{value}".encode("utf-8")
+    ).hexdigest()
+
+
+def load_metadata(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("metadata must be a JSON object")
+    if not isinstance(payload.get("families"), list):
+        raise ValueError("metadata must contain families[]")
+    return payload
+
+
+def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
+    families = payload["families"]
+
+    humans = [
+        item for item in families
+        if item.get("source_type") == "human"
+    ]
+    if len(humans) != 1:
+        raise ValueError("candidate geometry requires exactly one human class")
+
+    machines = []
+    for item in families:
+        if item.get("source_type") != "machine":
+            continue
+        family_id = str(item.get("family_id") or "").strip()
+        if not family_id:
+            raise ValueError("machine family is missing family_id")
+        if family_id in RAID_MACHINE_FAMILIES:
+            continue
+        machines.append(item)
+
+    if len(machines) < 6:
+        raise ValueError("fewer than six eligible non-RAID machine families")
+
+    machines = sorted(
+        machines,
+        key=lambda item: key(seed, "family", str(item["family_id"])),
+    )
+    selected = [humans[0], *machines[:6]]
+
+    group_sets: list[set[str]] = []
+    for item in selected:
+        groups = {
+            str(value).strip()
+            for value in item.get("source_group_ids", [])
+            if str(value).strip()
+        }
+        if len(groups) < 3000:
+            raise ValueError(
+                f"{item['family_id']}: fewer than 3000 source groups"
+            )
+        group_sets.append(groups)
+
+    common = set.intersection(*group_sets)
+    if len(common) < 3000:
+        raise ValueError(
+            f"only {len(common)} source groups are common to all selected classes"
+        )
+
+    selected_groups = sorted(
+        common,
+        key=lambda value: key(seed, "group", value),
+    )[:3000]
+
+    ordered_for_roles = sorted(
+        selected_groups,
+        key=lambda value: key(seed, "role", value),
+    )
+    roles: dict[str, str] = {}
+    cursor = 0
+    for role in ("train", "certificate", "test"):
+        count = ROLE_COUNTS[role]
+        for group in ordered_for_roles[cursor : cursor + count]:
+            roles[group] = role
+        cursor += count
+
+    assert cursor == 3000
+    assert len(roles) == 3000
+
+    return {
+        "schema": "known-membership-panel-selection-v0.1",
+        "selection_seed": seed,
+        "family_panel": [
+            {
+                key_: item.get(key_)
+                for key_ in (
+                    "family_id",
+                    "source_type",
+                    "provider",
+                    "model_name",
+                    "model_version",
+                )
+            }
+            for item in selected
+        ],
+        "common_source_groups": selected_groups,
+        "roles": roles,
+        "role_counts": dict(ROLE_COUNTS),
+        "selection_rule": (
+            "sha256(seed, namespace, id); first six eligible non-RAID "
+            "machine families; first 3000 common source groups"
+        ),
+    }
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--metadata", type=Path, required=True)
+    parser.add_argument("--seed", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+
+    result = build_panel(load_metadata(args.metadata), args.seed)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
