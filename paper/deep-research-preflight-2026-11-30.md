@@ -92,10 +92,10 @@ Severity: **HIGH / MUST RESOLVE BEFORE FREEZE**
 
 v0.1 states
 
-[
+$
 \mathrm{H1}:\quad \mathrm{Lift}_{0.5}\le1.20
-\quad\text{for every eligible family},
-]
+\quad\text{for every eligible family}.
+$
 
 but labels the result `REFUTED` only when every eligible family has lift at
 least 1.50.
@@ -261,15 +261,15 @@ non-canonical.
 
 Current conclusion:
 
-[
+$
 \boxed{
 \text{PREREG v0.1 IS REVIEWABLE BUT NOT FREEZE-READY}
 }
-]
+$
 
 The correct next scientific transition remains:
 
-[
+$
 0/1
 \rightarrow
 1/1
@@ -283,6 +283,6 @@ The correct next scientific transition remains:
 \text{exact-head CI / integrity audit}
 \rightarrow
 \text{Research Lock}.
-]
+$
 
 No confirmatory corpus is authorized before that sequence completes.
