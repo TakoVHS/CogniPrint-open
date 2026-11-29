@@ -6,7 +6,6 @@ import json
 import re
 from pathlib import Path
 
-import tomllib
 import yaml
 
 EXPECTED_AUTHOR = "Roman Adriashkin"
@@ -72,18 +71,27 @@ def extract_codemeta(path: Path) -> dict[str, str]:
 
 
 def extract_pyproject(path: Path) -> dict[str, str]:
-    with path.open("rb") as handle:
-        data = tomllib.load(handle)
-    project = data.get("project") or {}
-    author = (project.get("authors") or [{}])[0]
-    urls = project.get("urls") or {}
+    text = path.read_text(encoding="utf-8")
+
+    def first(pattern: str) -> str:
+        match = re.search(pattern, text, flags=re.MULTILINE)
+        return match.group(1).strip() if match else ""
+
+    author_match = re.search(
+        r'authors\s*=\s*\[\s*\{\s*name\s*=\s*"([^"]+)"\s*,\s*email\s*=\s*"([^"]+)"',
+        text,
+        flags=re.MULTILINE,
+    )
+    author = author_match.group(1) if author_match else ""
+    email = author_match.group(2) if author_match else ""
+
     return {
-        "author": normalize_author(author.get("name", "")),
-        "email": author.get("email", ""),
-        "name": project.get("name", ""),
-        "repository_url": urls.get("Repository", ""),
-        "project_url": urls.get("Homepage", ""),
-        "version": str(project.get("version", "")),
+        "author": normalize_author(author),
+        "email": email,
+        "name": first(r'^name\s*=\s*"([^"]+)"'),
+        "repository_url": first(r'^Repository\s*=\s*"([^"]+)"'),
+        "project_url": first(r'^Homepage\s*=\s*"([^"]+)"'),
+        "version": first(r'^version\s*=\s*"([^"]+)"'),
     }
 
 
