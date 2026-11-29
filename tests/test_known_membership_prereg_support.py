@@ -151,5 +151,35 @@ class EnvironmentLockTests(unittest.TestCase):
             self.assertIn("scikit-learn", result["packages"])
 
 
+class ResearchLockTemplateTests(unittest.TestCase):
+    def test_candidate_lock_is_fail_closed(self) -> None:
+        path = ROOT / "paper" / "known-membership-research-lock-v0.2-candidate.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(payload["status"], "NOT_FROZEN")
+        self.assertEqual(payload["human_review_gate"], "0/1")
+        self.assertFalse(payload["confirmatory_data_accessed"])
+        self.assertTrue(payload["required_before_freeze"])
+        self.assertTrue(
+            all(
+                value is False
+                for value in payload["required_before_freeze"].values()
+            )
+        )
+        geometry = payload["candidate_geometry"]
+        self.assertEqual(
+            geometry["train"] + geometry["certificate"] + geometry["test"],
+            geometry["per_family_total"],
+        )
+        self.assertEqual(
+            geometry["certificate"] + geometry["test"],
+            geometry["evaluation_frame"],
+        )
+        self.assertEqual(
+            geometry["nonzero_thresholds"]
+            * geometry["source_classes"],
+            geometry["bounds_per_fold"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
