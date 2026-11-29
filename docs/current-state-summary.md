@@ -2,7 +2,7 @@
 
 Status date: 24 November 2026.
 
-CogniPrint is an MIT-licensed research framework for constructing compact statistical fingerprints of text and building reproducible evidence about synthetic-language production processes without collapsing measurement, inference, external provenance and uncertainty into one verdict.
+CogniPrint is an MIT-licensed research framework for constructing compact statistical text profiles and building reproducible evidence about what those measurements do and do not support, without collapsing measurement, inference, authenticated provenance, and uncertainty into one verdict.
 
 ## Current scientific status
 
@@ -40,6 +40,20 @@ Current Challenge 001 disposition:
 No numeric Stage B parameter may be selected from exposed M2/M2.1 evaluation
 outcomes.
 
+## Deep-research pre-freeze audit — 30 November 2026
+
+A new internal adversarial pass identified unresolved freeze blockers around
+sampling-model validity, cross-corpus comparability, outcome logic, competence
+metrics, corpus-family ontology, contamination, environment pinning, and
+secondary-data preregistration disclosure.
+
+Canonical record:
+
+`paper/deep-research-preflight-2026-11-30.md`
+
+This is an internal audit and does not count toward the human review gate.
+Preregistration v0.1 remains reviewable but is **not freeze-ready**.
+
 ## Known-membership redesign — RAID development screen
 
 A real Stage-A development screen was completed on 25 November 2026 using the
@@ -58,10 +72,10 @@ Evidence:
 
 Result:
 
-- at the fixed useful-coverage screen (L_K\ge0.5), held-out-family lift over
+- at the fixed useful-coverage screen $L_K\ge0.5$, held-out-family lift over
   the accept-all reference ranged from approximately 0.86 to 1.00;
 - no held-out family achieved meaningful detector lift;
-- every family returned `ABSTAIN` for (pi_U\in\{0.20,0.30,0.50\});
+- every family returned `ABSTAIN` for $\pi_U\in\{0.20,0.30,0.50\}$;
 - the apparently larger unconstrained MPT/Mistral lift occurs only at very low
   certified known acceptance.
 
@@ -159,13 +173,13 @@ All historical input gates passed before metrics were produced:
   `e0efa8ddf06861e0fbfd2ccb76313e9451986592b5d007a7cb71d30503fd9948`;
 - selected records: exactly `500`.
 
-Primary external run:
+Primary pinned CI evidence run:
 
 - workflow run: `45370233451`;
 - evidence archive SHA-256:
   `93c2cdb6c05919fb3ba348c948c73a836358da633352e566c243dd6c8a1e2352`.
 
-An independent repeat external run `45371006757` reproduced the persisted `m2-results.json` byte-for-byte.
+A separate runner-isolated rerun `45371006757` reproduced the persisted `m2-results.json` byte-for-byte. This demonstrates deterministic re-execution, not independent scientific replication.
 
 Persisted result SHA-256:
 
@@ -355,6 +369,6 @@ Resolved:
 
 ## Positioning
 
-CogniPrint should be understood as an **evidence-first cognitive-provenance research programme**.
+CogniPrint should be understood as an **evidence-bounded text-measurement and provenance-interface research programme**.
 
 Its scientific value is not a headline AI score. It is the discipline of preserving what was measured, what was inferred, what failed, what remains unknown, and which claims the evidence still does not justify.
