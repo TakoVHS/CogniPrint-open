@@ -80,6 +80,12 @@ jobs:
                   pids = data.get('pids') or {}
                   doi_obj = pids.get('doi') or {}
                   record_doi = doi_obj.get('identifier') or metadata.get('doi') or ''
+                  parent = data.get('parent') or {}
+                  parent_pids = parent.get('pids') or {}
+                  concept_doi = (parent_pids.get('doi') or {}).get('identifier') or ''
+                  record_id = str(data.get('id') or '')
+                  created = str(data.get('created') or '')
+                  updated = str(data.get('updated') or '')
 
                   checks['record_public'] = True
                   checks['doi_match'] = record_doi.lower() == expected_doi.lower()
@@ -87,16 +93,24 @@ jobs:
                   checks['creator_match'] = any('adriashkin' in n.lower() for n in creator_names)
                   checks['version_match'] = (not version) or version.lstrip('v') == '0.1.2'
 
+                  print(f'record_id={record_id}')
                   print(f'record_doi={record_doi}')
+                  print(f'concept_doi={concept_doi}')
                   print(f'title={title}')
                   print(f'version={version}')
+                  print(f'created={created}')
+                  print(f'updated={updated}')
                   print('creators=' + '; '.join(creator_names))
               except Exception as exc:
                   print(f'parse_error={exc}')
           else:
+              print('record_id=')
               print('record_doi=')
+              print('concept_doi=')
               print('title=')
               print('version=')
+              print('created=')
+              print('updated=')
               print('creators=')
 
           for key, value in checks.items():
