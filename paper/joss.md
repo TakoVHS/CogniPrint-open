@@ -1,3 +1,7 @@
+> **SOFTWARE-PAPER CANDIDATE ONLY.** Separate from the TMLR
+> methodology/replication track. Do not submit until a dedicated software-paper
+> readiness review is completed.
+
 ---
 title: 'CogniPrint: A Reproducible Workstation for Compact Statistical Text Profiles'
 tags:
@@ -11,7 +15,7 @@ authors:
     orcid: 0009-0009-6337-1806
     affiliation: 1
 affiliations:
-  - name: CogniPrint Research Initiative
+  - name: Independent Researcher
     index: 1
 date: 2026-05-20
 bibliography: references.bib
@@ -21,7 +25,7 @@ bibliography: references.bib
 
 CogniPrint is an open-source Python research workstation for constructing a
 compact statistical profile of a text sample. The central representation is a
-12-dimensional feature vector, called a cognitive fingerprint, whose
+12-dimensional feature vector, treated as a compact statistical text profile, whose
 coordinates include word-length, lexical diversity, entropy, punctuation,
 capitalisation, numeric-token, sentence-length, bigram-uniqueness, Simpson
 diversity, syllable, and readability summaries.

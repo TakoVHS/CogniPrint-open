@@ -5,7 +5,7 @@ Repository-created evidence summaries, derived tables, benchmark metadata, manif
 Attribution:
 
 ```text
-CogniPrint Research Initiative, Roman Adriashkin, https://cogniprint.org
+Roman Adriashkin, CogniPrint, https://cogniprint.org
 ```
 
 Source-specific provenance and reuse notes in `datasets/`, `evidence/`, and `validation/` remain authoritative.

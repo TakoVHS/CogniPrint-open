@@ -1,4 +1,6 @@
-# M1 RAID pilot — privacy-preserving n-gram baselines
+# M1 RAID pilot — raw-text-non-persisting n-gram baselines
+
+Feature hashing is not treated as a privacy guarantee. The bounded claim is that this pipeline does not persist raw source text or a recoverable feature vocabulary.
 
 Status: executed local Stage A development evidence on Wednesday, July 29, 2026. Readiness remains `descriptive_only`, research mode remains `PROOF_MODE`, research status remains `PRE-FREEZE`, and Challenge 001 Stage B remains `NOT_AUTHORISED_TO_START`.
 

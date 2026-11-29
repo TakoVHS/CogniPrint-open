@@ -1,3 +1,7 @@
+> **LEGACY PREPRINT PACKAGE — DO NOT SUBMIT.**
+> Preserved for audit/history only. Canonical publication planning is in
+> `docs/publication-roadmap.md`; current TMLR/arXiv manifests are separate.
+
 # Cover Note
 
 ## Manuscript
