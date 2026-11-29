@@ -7,11 +7,10 @@ CogniPrint is an MIT-licensed research framework for constructing compact statis
 - Scientific readiness: `descriptive_only`
 - Research mode: `PROOF_MODE`
 - Challenge 001 Stage B: `NOT_AUTHORISED_TO_START`
-- CI evidence status: `NOT_EXECUTED`
-- Local exact-snapshot execution: `NOT_EXECUTED`
+- Hosted-runner execution gate: `PASS` — issue #30 closed on 24 November 2026
 - External methodological reviews: `0/1`
 - Release line: `v0.1.2`
-- DOI: pending direct public Zenodo verification
+- Software archive DOI: `10.5281/zenodo.20756421` — public record verified
 - Repository: https://github.com/TakoVHS/CogniPrint-open
 
 The current public release supports reproducible **measurement and evidence structuring**, not validated source attribution.
@@ -86,19 +85,19 @@ The pre-freeze contract is `RESEARCH_FREEZE_001.md`. It is intentionally marked 
 
 ## CI / execution evidence status
 
-GitHub Actions CI: **`NOT_EXECUTED`**.
+The historical GitHub-hosted runner `steps: []` blocker is **resolved**.
 
-A minimal Runner Canary with no checkout, dependencies, cache, matrix or secrets was created specifically to isolate runner startup. Its job was created, but GitHub reported `steps: []`; neither the shell canary nor `python --version` executed. A control rerun after GitHub reported Actions operational produced the same `steps: []` result.
+On 24 November 2026, `Runner Canary Current` run `45371785458` completed successfully and its hosted-runner log contained the required execution markers:
 
-Therefore this is not evidence that tests passed or failed.
+```text
+RUNNER_EXECUTED
+Python 3.14.4
+PYTHON_EXECUTED
+```
 
-Correct public wording:
+Subsequent research workflows also executed successfully, including Stage A Methods CI and RAID M2 Development CI across Python 3.10 / 3.11 / 3.12, plus Public Release CI and RAID Pilot Adapter CI. Pinned RAID M2 external evidence was reproduced byte-for-byte in an independent repeat run.
 
-> CI execution: NOT_EXECUTED — GitHub-hosted runner did not reach the first executable step.
-
-Local exact-snapshot execution is also **`NOT_EXECUTED`** in the current execution environment because that environment could not resolve/fetch `github.com`; it therefore could not obtain an exact repository snapshot for the requested Python 3.10/3.11/3.12 matrix.
-
-Issue #30 closes only after the trust/evaluator tests actually execute on a functioning runner and the exact commit, Python versions, job logs and test counts are preserved.
+Issue #30 is therefore closed. This resolves the runner/execution infrastructure gate only. It does **not** change `descriptive_only`, `PRE-FREEZE`, the external human-review counter, or Stage B authorization.
 
 ## Stage A — development calibration
 
@@ -214,11 +213,11 @@ Content-derived signals can support bounded hypotheses. Claims about actors, too
 ## Open gates
 
 - external methodological review: `0/1`;
-- DOI reference not directly publicly verified;
-- CI execution: `NOT_EXECUTED` — issue #30;
-- local exact-snapshot execution: `NOT_EXECUTED` in the current environment;
-- real Stage A manifest/calibration outputs: not yet executed;
-- real A/B leakage audit: not yet executed;
+- mathematical/theory external review: `0/1`;
+- hosted-runner execution gate: `PASS` — issue #30 closed;
+- software archive DOI `10.5281/zenodo.20756421`: verified;
+- Stage A M1/M2/M2.1: executed development evidence; exposed results must not be retuned into confirmatory evidence;
+- final candidate Stage A/B manifests and final zero-overlap leakage audit: not yet frozen/completed;
 - Challenge 001 research freeze: `PRE-FREEZE`;
 - final Research Lock 001: not yet generated;
 - Challenge 001 external preregistration: open issue #28;
