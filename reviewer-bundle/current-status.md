@@ -4,7 +4,7 @@
 
 ```text
 Release: v0.1.2
-DOI reference: 10.5281/zenodo.20756421 (pending direct public verification)
+Software archive DOI: 10.5281/zenodo.20756421 (public record verified)
 Repository: https://github.com/TakoVHS/CogniPrint-open
 Scientific readiness: descriptive_only
 External methodological reviews: 0/1
@@ -14,13 +14,13 @@ External methodological reviews: 0/1
 
 The public source release, README, citation metadata, current-state summary, GitHub release, evidence ontology, Claim Firewall, evaluation contracts and reproducibility artifacts are available for inspection.
 
-The DOI verification gate is **not closed**. The repository records DOI reference `10.5281/zenodo.20756421`, but it must not be presented as independently verified until the corresponding public Zenodo record is directly reachable and checked.
+The historical software archive DOI `10.5281/zenodo.20756421` is publicly verified for release `v0.1.2`. The archived record preserves legacy title wording; future meaningful software releases must use the current evidence-bounded metadata rather than rewriting the historical record.
 
-This administrative DOI issue does not change scientific readiness.
+Software-archive verification does not change scientific readiness.
 
 ## Review state
 
-No external methodological review has been completed. The counter remains `0/1`.
+No substantive external methodological review has been received. Targeted outreach has been sent, but the counter remains `0/1`.
 
 Prepared outreach, automated acknowledgements, funding correspondence, AI-generated responses and generic encouragement do not count as methodological review evidence.
 
@@ -53,7 +53,7 @@ The repository also includes infrastructure/protocols for:
 - QVAC local-evidence prototype;
 - Autonomys Evidence Capsule prototype.
 
-No completed RAID family-attribution result, Challenge 001 result, QVAC runtime PASS, Auto Drive CID round-trip, C2PA runtime validation, or digital `.cogcase` signature is currently claimed.
+Stage A M1/M2/M2.1 development evidence has executed, but no sealed confirmatory Challenge 001 result is claimed. No QVAC runtime PASS, Auto Drive CID round-trip, C2PA runtime validation, or digital `.cogcase` signature is currently claimed.
 
 ## What may change scientific status
 
@@ -63,11 +63,10 @@ Scientific readiness may change only after dedicated empirical evidence, calibra
 
 ## Current next milestones
 
-1. Execute truth/evaluator unit tests on a functioning runner (issue #30).
-2. Externally preregister Attribution Challenge 001 before sealed Stage B evaluation (issue #28).
-3. Execute Stage A / RAID pilot and preserve reproducible metrics.
-4. Implement/validate the real C2PA bridge with fixtures and trust configuration (issue #26).
-5. Add real detached `.cogcase` signatures only after cryptographic verification is implemented (issue #27).
-6. Obtain one real external methodological critique.
-7. Resolve or replace the unverified Zenodo DOI reference.
-8. Keep QVAC/Auto Drive/OTF grant tracks on their current evidence gates until their runtime/practitioner prerequisites close.
+1. Obtain one substantive independent methodological critique and disposition every material point.
+2. Decide prospectively whether Challenge 001 should `PROCEED_WITH_REDESIGN`, `NARROW`, or `ABANDON`.
+3. Freeze the exact source/holdout, sampling, OOD/UNKNOWN, calibration, exclusion and stop rules without retuning the exposed Stage A outcomes.
+4. Materialize final candidate Stage A/B manifests and require the zero-overlap leakage audit to pass.
+5. Generate and verify the final Research Lock over the exact frozen state.
+6. Submit the matching external OSF preregistration only after the freeze is complete.
+7. Keep C2PA runtime/signature and other parallel product/research tracks separate from the statistical Challenge 001 gate.
