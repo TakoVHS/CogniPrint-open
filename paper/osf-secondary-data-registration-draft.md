@@ -5,6 +5,25 @@ Status: **DRAFT / NOT SUBMITTED / NOT FROZEN**
 This document is intentionally author-neutral so it can be used as the basis
 for an embargoed/anonymized OSF registration during double-blind review.
 
+## OSF submission route — November 2026 platform transition
+
+Current operational route:
+
+- create the preregistration directly through **OSF Registries** using the
+  start-from-scratch registration flow;
+- do **not** make creation of a new OSF Project or component a prerequisite;
+- keep mutable working materials in the canonical GitHub repository and preserve
+  immutable software/research releases in Zenodo where appropriate;
+- link external research outputs to the registration by persistent identifier or
+  public resource link when the registration workflow permits it;
+- if the registration is intended for blinded review, use an embargo and an
+  anonymized registration view-only link, and audit all attached metadata/files
+  for identifying information before submission.
+
+Reason: OSF's 2026 Projects transition changes the role of new Projects while
+Registrations remain the dedicated prospective-plan mechanism. This operational
+change does **not** relax the Research Lock or human-review gate.
+
 ## Study title
 
 Finite-Population Replication of a Negative Known-Source-Set Membership

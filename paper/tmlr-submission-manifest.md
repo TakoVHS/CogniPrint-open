@@ -60,6 +60,8 @@ Prepare before submit:
 - human-subject/IRB status if applicable;
 - action-editor conflicts and institutional history;
 - LLM/tool assistance disclosure;
+- [ ] LLM assistance is explicitly disclosed in a first-page footnote, after a
+  final live-policy check;
 - data/software availability;
 - preregistration status.
 

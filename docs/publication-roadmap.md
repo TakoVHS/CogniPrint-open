@@ -21,6 +21,10 @@ Persistent identity:
 Target repository:
 
 - OSF registration after human review and v0.2 Research Lock.
+- Operational route as of 30 November 2026: start the registration directly
+  through OSF Registries rather than depending on creation of a new OSF Project
+  or component. Keep mutable working materials in GitHub and preserve immutable
+  release objects in Zenodo where appropriate.
 
 Purpose:
 
@@ -132,6 +136,9 @@ Required:
 - [ ] contamination audit completed;
 - [ ] custody mode fixed;
 - [ ] exact commit recorded;
+- [ ] current OSF Registries workflow re-checked immediately before submission;
+- [ ] registration started directly from OSF Registries unless an eligible
+  pre-existing OSF object is deliberately reused;
 - [ ] OSF registration created;
 - [ ] embargo/anonymized view-only link selected if double-blind review requires
   it;
