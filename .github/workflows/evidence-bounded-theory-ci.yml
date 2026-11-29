@@ -20,6 +20,8 @@ on:
       - "tests/test_known_membership_break_even.py"
       - "tests/test_known_membership_dev.py"
       - "tests/test_known_membership_plan_integrity.py"
+      - "tests/test_known_membership_prereg_support.py"
+      - "tests/test_known_membership_finite_population.py"
       - "tests/test_markdown_math_integrity.py"
       - "tests/test_theory_manuscript_structure.py"
       - "scripts/analyze_evidence_bounded_synthetic.py"
@@ -29,8 +31,15 @@ on:
       - "scripts/demonstrate_finite_sample_composition.py"
       - "scripts/demonstrate_certificate_scope_judgment.py"
       - "scripts/known_membership_break_even.py"
+      - "scripts/build_known_membership_environment_lock.py"
+      - "scripts/audit_known_membership_contamination.py"
+      - "scripts/build_known_membership_panel.py"
+      - "scripts/known_membership_finite_population.py"
       - "scripts/run_known_membership_dev.py"
+      - "schemas/known-membership-family-manifest-v0.1.schema.json"
       - "paper/known-membership-certificates-study-plan-v0.2.md"
+      - "paper/deep-research-preflight-2026-11-30.md"
+      - "paper/known-membership-prereg-v0.2-candidate-amendments.md"
       - "paper/**/*.md"
       - "docs/**/*.md"
       - "docs/evidence-bounded-inference-theory-v0.1.md"
@@ -97,6 +106,8 @@ jobs:
             tests/test_certificate_scope.py \
             tests/test_certificate_scope_regression.py \
             tests/test_known_membership_break_even.py \
+            tests/test_known_membership_finite_population.py \
+            tests/test_known_membership_prereg_support.py \
             tests/test_known_membership_dev.py \
             tests/test_known_membership_plan_integrity.py \
             tests/test_markdown_math_integrity.py \
@@ -108,6 +119,10 @@ jobs:
             scripts/demonstrate_finite_sample_composition.py \
             scripts/demonstrate_certificate_scope_judgment.py \
             scripts/known_membership_break_even.py \
+            scripts/build_known_membership_environment_lock.py \
+            scripts/audit_known_membership_contamination.py \
+            scripts/build_known_membership_panel.py \
+            scripts/known_membership_finite_population.py \
             scripts/run_known_membership_dev.py
 
       - name: Run evidence-bounded unit tests
@@ -173,6 +188,20 @@ jobs:
             -p "test_known_membership_break_even.py" \
             -v
 
+      - name: Run finite-population acceptance-bound tests
+        run: |
+          python -m unittest discover \
+            -s tests \
+            -p "test_known_membership_finite_population.py" \
+            -v
+
+      - name: Run preregistration support-infrastructure tests
+        run: |
+          python -m unittest discover \
+            -s tests \
+            -p "test_known_membership_prereg_support.py" \
+            -v
+
       - name: Run known-membership development E2E
         run: |
           python -m unittest discover \
@@ -196,6 +225,19 @@ jobs:
 
       - name: Run known-membership arithmetic reference
         run: python scripts/known_membership_break_even.py
+
+      - name: Run finite-population arithmetic reference
+        run: python scripts/known_membership_finite_population.py
+
+      - name: Build candidate environment lock
+        run: |
+          python scripts/build_known_membership_environment_lock.py \
+            --output "$RUNNER_TEMP/known-membership-environment-lock.json" \
+            scripts/run_known_membership_dev.py \
+            scripts/known_membership_finite_population.py \
+            scripts/build_known_membership_panel.py \
+            paper/known-membership-negative-replication-prereg-v0.1.md \
+            paper/known-membership-prereg-v0.2-candidate-amendments.md
 
       - name: Run baseline synthetic demonstration
         run: python scripts/analyze_evidence_bounded_synthetic.py
