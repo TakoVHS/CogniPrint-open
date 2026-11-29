@@ -109,17 +109,20 @@ mass-email endorsers.
 
 ## Zenodo account state
 
-No Zenodo account evidence was found in the connected Gmail during the audit.
+No Zenodo account email was found in the connected Gmail audit, but repository
+evidence proves that a public CogniPrint Zenodo record already exists:
 
-Do not mint a DOI for the current moving Draft PR.
+- DOI: `10.5281/zenodo.20756421`;
+- record: `20756421`;
+- version: `0.1.2`.
 
-After a meaningful software release is frozen:
+Therefore the correct owner action is to **recover/link the existing Zenodo
+account or GitHub integration, not create a duplicate**.
 
-- prefer sign-in/linking through the existing ORCID or GitHub identity;
-- enable the GitHub repository;
-- archive a tagged release;
-- preserve the generated software DOI;
-- add that DOI to ORCID and `CITATION.cff`.
+The existing record uses a historical legacy title. Preserve that record as
+published history. For the next meaningful software release, use current
+canonical metadata, verify the new version relationship, then link the new DOI
+to ORCID and citation metadata.
 
 ## OSF account state
 
