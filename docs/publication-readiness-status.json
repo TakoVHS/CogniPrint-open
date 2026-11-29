@@ -16,7 +16,7 @@
     "osf_registration_draft": "READY_NOT_SUBMITTED",
     "tmlr_manifest": "READY_BLOCKED",
     "arxiv_manifest": "READY_BLOCKED",
-    "zenodo_plan": "READY_NOT_PUBLISHED",
+    "zenodo_plan": "READY_EXISTING_V0_1_2_DOI_VERIFIED",
     "credit_statement": "READY_CANDIDATE",
     "llm_disclosure": "READY_CANDIDATE",
     "research_lock_candidate": "READY_NOT_FROZEN"
@@ -36,8 +36,13 @@
       "status": "NOT_SUBMITTED"
     },
     "zenodo": {
-      "software_doi": null,
-      "status": "NO_DOI_MINTED"
+      "software_doi": "10.5281/zenodo.20756421",
+      "record_id": "20756421",
+      "record_version": "0.1.2",
+      "record_title": "CogniPrint: A mathematical framework for cognitive fingerprint analysis of text",
+      "verification": "PUBLIC_RECORD_VERIFIED_BY_CI",
+      "metadata_note": "Historical archive uses legacy title; next release must use canonical current title.",
+      "owner_account_status": "RECOVER_OR_LINK_EXISTING_ACCOUNT_DO_NOT_DUPLICATE"
     },
     "arxiv": {
       "identifier": null,
