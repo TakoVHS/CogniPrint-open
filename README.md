@@ -81,7 +81,7 @@ The tested lexical baselines outperformed the compact 12D representation.
 
 ### M2 — calibration, abstention and open-set development
 
-The first real pinned M2 run completed on 24 November 2026 with exact source/features/selection/source-contract hash gates and a separate external repeat that reproduced the persisted result byte-for-byte.
+The first real pinned M2 run completed on 24 November 2026 with exact source/features/selection/source-contract hash gates and a separate runner-isolated deterministic rerun that reproduced the persisted result byte-for-byte. This is reproducibility evidence, not independent scientific replication.
 
 Aggregate four-fold point estimates:
 
@@ -133,7 +133,7 @@ M2.1 is **exploratory failure analysis**, not a replacement for M2 #1.
 
 Capabilities are intended to unlock only after dedicated benchmark evidence.
 
-### Level 0 — descriptive fingerprinting — implemented
+### Level 0 — descriptive text profiling — implemented
 
 Construct compact statistical profiles and measure how they behave under controlled transformations.
 
@@ -167,7 +167,7 @@ This is not a current validated capability.
 
 The next flagship experiment is a preregistration-ready blind challenge rather than a cosmetic version bump.
 
-It is designed to test — or falsify — the model-family fingerprint hypothesis using:
+It is designed to test — or falsify — the model-family information hypothesis using:
 
 - controlled source families and human controls;
 - prompt/domain/length balancing;
