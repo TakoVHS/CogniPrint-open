@@ -54,6 +54,39 @@ Canonical record:
 This is an internal audit and does not count toward the human review gate.
 Preregistration v0.1 remains reviewable but is **not freeze-ready**.
 
+## Candidate v0.2 pre-freeze infrastructure
+
+The immutable human-review target remains
+`paper/known-membership-negative-replication-prereg-v0.1.md` at commit
+`3d8b4e921b855eca85f7777d59869962fdbc7646`.
+
+It has **not** been silently rewritten while external review is pending.
+
+A separate candidate repair track now exists for post-review disposition:
+
+- `paper/deep-research-preflight-2026-11-30.md`;
+- `paper/known-membership-prereg-v0.2-candidate-amendments.md`;
+- `paper/known-membership-research-lock-v0.2-candidate.json`;
+- `scripts/known_membership_finite_population.py`;
+- `scripts/build_known_membership_panel.py`;
+- `scripts/audit_known_membership_contamination.py`;
+- `scripts/build_known_membership_environment_lock.py`;
+- `schemas/known-membership-family-manifest-v0.1.schema.json`.
+
+The candidate design proposes a matched finite-population benchmark geometry,
+outcome-blind family/source-group selection, exact hypergeometric confidence
+bounds for sampling without replacement, balanced-accuracy competence
+screening, hash-only cross-corpus contamination checks, and an explicit
+software-environment lock.
+
+These are **candidate repairs, not frozen protocol changes**. They become
+eligible for incorporation only after substantive human review, explicit
+disposition of every material point, and a new exact-head audit.
+
+Current gate remains:
+
+`HUMAN_REVIEW=0/1 / PREREG_v0.1=REVIEWABLE_NOT_FREEZE_READY / NO_CONFIRMATORY_DATA`
+
 ## Known-membership redesign — RAID development screen
 
 A real Stage-A development screen was completed on 25 November 2026 using the
