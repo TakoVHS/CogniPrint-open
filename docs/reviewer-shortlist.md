@@ -41,7 +41,19 @@ Public reference: https://aclanthology.org/2025.emnlp-main.294/
 
 Suggested ask: critique calibration, conditional thresholds, reference-corpus design, and the danger of treating a static threshold as a transferable scientific boundary.
 
-### 3. Pin-Yu Chen — trustworthy AI / robustness / interpretable detection context
+### 3. Stephen Bates — uncertainty quantification / conformal risk control
+
+Current public role: Assistant Professor, MIT EECS.
+
+Why relevant: his work directly addresses uncertainty quantification, reliable decision-making under distribution shift, Learn-then-Test and conformal risk control. This is closely aligned with the executed CogniPrint failure modes around threshold transfer, calibration and abstention.
+
+Public profile: https://stat.mit.edu/people/stephen-bates/
+
+Outreach status: one compact methodological question sent on 30 November 2026. No response is counted unless a substantive independent critique is received.
+
+Suggested ask: whether group/stratum-conditional calibration or risk-control is scientifically defensible after the observed Stage A failures, or whether detector-style claim promotion should remain blocked until a prospectively justified probability/risk model exists.
+
+### 4. Pin-Yu Chen — trustworthy AI / robustness / interpretable detection context
 
 Current public role: Principal Research Scientist and Manager at IBM Research; research interests include trustworthy AI, adversarial robustness, AI testing, and generative AI.
 
@@ -50,6 +62,8 @@ Why relevant: the model-fingerprint programme must survive adversarial transform
 Public profile: https://research.ibm.com/people/pin-yu-chen
 
 Suggested ask: critique the robustness track, open-world abstention requirement, calibration, and whether the proposed falsification criteria are strong enough.
+
+**Venue-conflict safeguard:** current public information lists Pin-Yu Chen on the TMLR editorial board. While TMLR remains the intended venue, do **not** use him as a pre-submission external reviewer. Keep his work as methodological context unless the venue strategy changes or a conflict-safe route is explicitly established.
 
 ## Methodology references, not endorsement targets
 
