@@ -1,0 +1,58 @@
+{
+  "schema": "cogniprint-publication-readiness-v0.1",
+  "status_date": "2026-11-30",
+  "canonical_identity": {
+    "published_name": "Roman Adriashkin",
+    "orcid": "0009-0009-6337-1806",
+    "affiliation": "Independent Researcher",
+    "contact_email": "roman@cogniprint.org",
+    "homepage": "https://cogniprint.org",
+    "repository": "https://github.com/TakoVHS/CogniPrint-open"
+  },
+  "internal_infrastructure": {
+    "citation_cff": "READY",
+    "codemeta": "READY",
+    "publication_roadmap": "READY",
+    "osf_registration_draft": "READY_NOT_SUBMITTED",
+    "tmlr_manifest": "READY_BLOCKED",
+    "arxiv_manifest": "READY_BLOCKED",
+    "zenodo_plan": "READY_NOT_PUBLISHED",
+    "credit_statement": "READY_CANDIDATE",
+    "llm_disclosure": "READY_CANDIDATE",
+    "research_lock_candidate": "READY_NOT_FROZEN"
+  },
+  "external_accounts": {
+    "orcid": {
+      "identifier": "0009-0009-6337-1806",
+      "repository_binding": "READY",
+      "owner_account_verification": "OWNER_ACTION_REQUIRED"
+    },
+    "openreview": {
+      "profile_id": null,
+      "status": "NOT_RECORDED_IN_REPOSITORY"
+    },
+    "osf": {
+      "registration_id": null,
+      "status": "NOT_SUBMITTED"
+    },
+    "zenodo": {
+      "software_doi": null,
+      "status": "NO_DOI_MINTED"
+    },
+    "arxiv": {
+      "identifier": null,
+      "status": "NO_SUBMISSION"
+    }
+  },
+  "scientific_gates": {
+    "human_methodological_review": "0/1",
+    "preregistration_v0_1": "REVIEWABLE_NOT_FREEZE_READY",
+    "candidate_v0_2": "CANDIDATE_ONLY",
+    "confirmatory_data_accessed": false,
+    "research_lock": "NOT_FROZEN",
+    "stage_b": "HOLD_NOT_AUTHORISED",
+    "tmlr_submission": "CLOSED",
+    "arxiv_submission": "CLOSED",
+    "merge": "BLOCKED"
+  }
+}
