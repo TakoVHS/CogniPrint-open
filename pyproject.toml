@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "Adriashkin Roman", email = "roman@cogniprint.org" }
+  { name = "Roman Adriashkin", email = "roman@cogniprint.org" }
 ]
 keywords = [
   "statistical text analysis",
