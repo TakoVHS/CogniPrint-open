@@ -11,6 +11,10 @@ version: "0.1.2"
 date-released: 2026-06-18
 url: "https://cogniprint.org"
 repository-code: "https://github.com/TakoVHS/CogniPrint-open"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.20756421"
+    description: "Historical archived v0.1.2 Zenodo record; the record title uses legacy project wording."
 license: MIT
 abstract: "CogniPrint is an open research framework for constructing compact, interpretable statistical text profiles, studying their similarity and stability under controlled perturbations, and testing which claims those measurements can and cannot support. Current scientific status remains descriptive_only; model-family attribution, human-AI intervention mapping, and provenance fusion are research targets rather than validated capabilities."
 keywords:
