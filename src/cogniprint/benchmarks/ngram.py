@@ -1,6 +1,8 @@
-"""Deterministic privacy-preserving hashed n-gram baselines for RAID Stage A.
+"""Deterministic raw-text-non-persisting hashed n-gram baselines for RAID Stage A.
 
-The feature vocabulary and source text never leave memory. Only aggregate model
+The feature vocabulary and source text are not persisted by this pipeline.
+Feature hashing is a fixed-dimensional representation technique and is not
+claimed to provide cryptographic or formal privacy. Only aggregate model
 settings and classification metrics are intended for persistence.
 """
 from __future__ import annotations
