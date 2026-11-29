@@ -17,9 +17,16 @@ No AI system is listed as an author.
 
 ## TMLR candidate disclosure
 
-A final TMLR version should include a concise first-page disclosure matching
-the current TMLR policy and should be updated immediately before submission
-against the live author guidelines.
+Policy check performed: **30 November 2026**.
 
-This file is not itself the final disclosure text because venue wording may
-change before submission.
+The current TMLR FAQ permits LLM assistance but places responsibility on the
+human authors and states that the ideas, claims, and results are expected to be
+human-sourced. It also requires authors to mention LLM use explicitly as a
+**footnote on the first page**.
+
+The final submission should therefore contain a concise first-page footnote
+describing the assistive uses above without presenting any model as an author
+or independent reviewer. The wording must be re-checked against the live TMLR
+policy immediately before submission.
+
+This file remains candidate wording rather than the final manuscript footnote.
