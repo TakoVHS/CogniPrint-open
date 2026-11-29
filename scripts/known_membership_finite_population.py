@@ -16,7 +16,7 @@ before substantive human review.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from typing import NamedTuple
 
 
 def _hypergeom():
@@ -95,8 +95,7 @@ def upper_rate(N: int, n: int, x: int, alpha: float) -> float:
     return upper_success_count(N, n, x, alpha) / N
 
 
-@dataclass(frozen=True)
-class FinitePopulationBound:
+class FinitePopulationBound(NamedTuple):
     population_size: int
     sample_size: int
     accepted: int
