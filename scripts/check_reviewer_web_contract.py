@@ -29,11 +29,21 @@ def main() -> None:
         "0.5359",
         "Portable Evidence Capsules",
         "Optional third-party model API integration.",
-        "Roman Adriashkin — Independent Researcher-Engineer",
+        "Roman Adriashkin — Independent Researcher · CogniPrint",
         "descriptive_only",
     ]
     for marker in required:
         require(text, marker)
+
+    forbidden = [
+        "Independent Researcher-Engineer",
+        "privacy-preserving",
+        "Privacy-preserving",
+        "CogniPrint Research Initiative",
+    ]
+    for marker in forbidden:
+        if marker in text:
+            raise SystemExit(f"reviewer web contract forbidden marker: {marker}")
 
     ordered = [
         'id="origin"',
