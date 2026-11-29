@@ -47,6 +47,18 @@
     "arxiv": {
       "identifier": null,
       "status": "NO_SUBMISSION"
+    },
+    "website_domain": {
+      "domain": "cogniprint.org",
+      "vercel_project": "prj_QjwDKjCbHRX94ewC9r8Z10E9nbyg",
+      "verified_git_production_deployment": "dpl_77cPygogxun9DQq3oJEEuAEGEFm3",
+      "source_commit": "f5a6ccacd1ffd80bd706ccdf6e584929a1c66157",
+      "vercel_state": "READY",
+      "dns_state": "OWNER_ACTION_REQUIRED",
+      "current_origin": "GITHUB_PAGES_DNS",
+      "target_origin": "VERCEL",
+      "vercel_domain_config": "MISCONFIGURED_UNTIL_DNS_CUTOVER",
+      "cutover_plan": "docs/cogniprint-domain-cutover.md"
     }
   },
   "scientific_gates": {
