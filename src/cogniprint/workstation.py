@@ -20,10 +20,10 @@ from .core.distances import selected_metric
 
 CANONICAL_IDENTITY = {
     "project_name": "CogniPrint",
-    "author": "Adriashkin Roman",
+    "author": "Roman Adriashkin",
     "orcid": "0009-0009-6337-1806",
-    "affiliation": "CogniPrint Research Initiative",
-    "primary_arxiv_category": "math.ST",
+    "affiliation": "Independent Researcher",
+    "primary_arxiv_category": "cs.LG",
     "secondary_arxiv_category": "cs.CL",
     "contact_email": "roman@cogniprint.org",
     "domain": "cogniprint.org",
