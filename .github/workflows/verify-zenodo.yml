@@ -7,10 +7,12 @@ on:
       - '.github/workflows/verify-zenodo.yml'
       - 'audit/zenodo-blocker.md'
       - 'CITATION.cff'
+      - 'codemeta.json'
+      - 'docs/publication-readiness-status.json'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -78,6 +80,12 @@ jobs:
                   pids = data.get('pids') or {}
                   doi_obj = pids.get('doi') or {}
                   record_doi = doi_obj.get('identifier') or metadata.get('doi') or ''
+                  parent = data.get('parent') or {}
+                  parent_pids = parent.get('pids') or {}
+                  concept_doi = (parent_pids.get('doi') or {}).get('identifier') or ''
+                  record_id = str(data.get('id') or '')
+                  created = str(data.get('created') or '')
+                  updated = str(data.get('updated') or '')
 
                   checks['record_public'] = True
                   checks['doi_match'] = record_doi.lower() == expected_doi.lower()
@@ -85,16 +93,24 @@ jobs:
                   checks['creator_match'] = any('adriashkin' in n.lower() for n in creator_names)
                   checks['version_match'] = (not version) or version.lstrip('v') == '0.1.2'
 
+                  print(f'record_id={record_id}')
                   print(f'record_doi={record_doi}')
+                  print(f'concept_doi={concept_doi}')
                   print(f'title={title}')
                   print(f'version={version}')
+                  print(f'created={created}')
+                  print(f'updated={updated}')
                   print('creators=' + '; '.join(creator_names))
               except Exception as exc:
                   print(f'parse_error={exc}')
           else:
+              print('record_id=')
               print('record_doi=')
+              print('concept_doi=')
               print('title=')
               print('version=')
+              print('created=')
+              print('updated=')
               print('creators=')
 
           for key, value in checks.items():
@@ -111,19 +127,26 @@ jobs:
 
           cat "$OUT"
 
-      - name: Persist latest verification result
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-verification
+          path: |
+            audit/zenodo-verification-latest.txt
+            zenodo-verification/record.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Write verification summary
         shell: bash
         run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add audit/zenodo-verification-latest.txt
-          if git diff --cached --quiet; then
-            echo 'No verification result change.'
-          else
-            git commit -m 'chore(audit): persist latest Zenodo verification result'
-            git push
-          fi
+          {
+            echo '## Zenodo verification'
+            echo
+            echo '\`\`\`text'
+            cat audit/zenodo-verification-latest.txt
+            echo '\`\`\`'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Enforce verification gate
         shell: bash
