@@ -5,18 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cogniprint"
 version = "0.1.2"
-description = "Open research framework for reproducible text fingerprints and synthetic-language provenance studies."
+description = "Open research framework for reproducible statistical text profiles and evidence-bounded claims."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "Adriashkin Roman", email = "roman@cogniprint.org" }
+  { name = "Roman Adriashkin", email = "roman@cogniprint.org" }
 ]
 keywords = [
   "statistical text analysis",
-  "cognitive fingerprint",
+  "statistical text profiles",
   "synthetic language",
-  "content provenance",
+  "authenticated provenance interfaces",
   "human AI coauthoring",
   "reproducible research",
   "profile comparison"
