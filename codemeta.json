@@ -1,0 +1,39 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "CogniPrint",
+  "description": "Open research software for reproducible statistical text profiles and evidence-bounded claims.",
+  "version": "0.1.2",
+  "datePublished": "2026-06-18",
+  "codeRepository": "https://github.com/TakoVHS/CogniPrint-open",
+  "issueTracker": "https://github.com/TakoVHS/CogniPrint-open/issues",
+  "url": "https://cogniprint.org",
+  "license": "https://spdx.org/licenses/MIT.html",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python >= 3.10",
+  "applicationCategory": "Scientific/Engineering",
+  "keywords": [
+    "statistical text analysis",
+    "statistical text profiles",
+    "reproducible research",
+    "synthetic language",
+    "evidence-bounded inference"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0009-6337-1806",
+      "givenName": "Roman",
+      "familyName": "Adriashkin",
+      "email": "roman@cogniprint.org",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Independent Researcher"
+      }
+    }
+  ],
+  "softwareRequirements": [
+    "PyYAML >= 6.0"
+  ],
+  "developmentStatus": "active"
+}
