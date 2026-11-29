@@ -1,6 +1,6 @@
 # CogniPrint current state
 
-Status date: 24 November 2026.
+Status date: 30 November 2026.
 
 CogniPrint is an MIT-licensed research framework for constructing compact statistical text profiles and building reproducible evidence about what those measurements do and do not support, without collapsing measurement, inference, authenticated provenance, and uncertainty into one verdict.
 
