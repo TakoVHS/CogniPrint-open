@@ -31,9 +31,17 @@ Purpose:
 
 ### Software
 
-Target repository:
+Archive:
 
 - GitHub release archived to Zenodo.
+
+Existing verified archive:
+
+- CogniPrint v0.1.2 — DOI `10.5281/zenodo.20756421`;
+- legacy archived title: *CogniPrint: A mathematical framework for cognitive fingerprint analysis of text*.
+
+The legacy title is preserved as historical metadata. The next software release
+must use the current canonical evidence-bounded terminology.
 
 Purpose:
 
@@ -119,21 +127,25 @@ Required:
 
 ## Phase 4 — software preservation / Zenodo
 
-Do not archive every development commit.
+v0.1.2 is already archived and its DOI has been verified.
 
-Create a meaningful tagged release only after the research snapshot is stable.
+Do not archive every development commit and do not duplicate v0.1.2.
+
+For the **next** meaningful tagged release after the research snapshot is
+stable:
 
 Required:
 
-- [ ] GitHub repository connected to Zenodo;
+- [ ] recover/verify the existing Zenodo account/integration that owns v0.1.2;
+- [ ] GitHub repository connection verified;
 - [ ] release tag frozen;
 - [ ] CITATION.cff validation PASS;
 - [ ] CodeMeta validation PASS;
 - [ ] software artifact checksums generated;
 - [ ] GitHub release published;
-- [ ] Zenodo software record archived;
-- [ ] version DOI recorded;
-- [ ] concept/version relationship verified;
+- [ ] new Zenodo software version archived;
+- [ ] new version DOI recorded;
+- [ ] parent/concept-version relationship to the historical archive verified;
 - [ ] software DOI imported/linked in ORCID;
 - [ ] CITATION.cff updated with DOI after minting.
 
