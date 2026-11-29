@@ -1,0 +1,65 @@
+name: Publication Readiness CI
+
+on:
+  pull_request:
+    paths:
+      - "CITATION.cff"
+      - "codemeta.json"
+      - "pyproject.toml"
+      - "docs/publication-*.md"
+      - "docs/publication-readiness-status.json"
+      - "docs/research-identity-and-publication-infrastructure.md"
+      - "docs/zenodo-software-preservation-plan.md"
+      - "paper/osf-secondary-data-registration-draft.md"
+      - "paper/tmlr-submission-manifest.md"
+      - "paper/arxiv-submission-manifest.md"
+      - "paper/credit-contribution-statement.md"
+      - "paper/llm-assistance-disclosure.md"
+      - "scripts/check_metadata_consistency.py"
+      - "scripts/check_publication_readiness.py"
+      - "tests/test_metadata_consistency.py"
+      - "tests/test_publication_readiness.py"
+      - ".github/workflows/publication-readiness-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publication-metadata:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install metadata validators
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . cffconvert
+
+      - name: Validate CITATION.cff
+        run: cffconvert --validate
+
+      - name: Validate JSON syntax
+        run: |
+          python -m json.tool codemeta.json >/dev/null
+          python -m json.tool docs/publication-readiness-status.json >/dev/null
+
+      - name: Check canonical metadata consistency
+        run: python scripts/check_metadata_consistency.py
+
+      - name: Check publication readiness invariants
+        run: python scripts/check_publication_readiness.py
+
+      - name: Run publication metadata tests
+        run: |
+          python -m unittest             tests.test_metadata_consistency             tests.test_publication_readiness             -v
