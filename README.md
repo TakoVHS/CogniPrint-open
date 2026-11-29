@@ -251,6 +251,8 @@ These boundaries are part of the design. A provenance system becomes more credib
 - [`docs/fingerprint-registry-v0.1.md`](docs/fingerprint-registry-v0.1.md)
 - [`docs/current-state-summary.md`](docs/current-state-summary.md)
 - [`docs/terminology-policy.md`](docs/terminology-policy.md)
+- [`docs/research-identity-and-publication-infrastructure.md`](docs/research-identity-and-publication-infrastructure.md)
+- [`docs/publication-roadmap.md`](docs/publication-roadmap.md)
 - [`paper/deep-research-preflight-2026-11-30.md`](paper/deep-research-preflight-2026-11-30.md)
 - [`docs/scientific-claim-review-m2-2026-11-24.md`](docs/scientific-claim-review-m2-2026-11-24.md)
 - [`docs/evidence-dossier.md`](docs/evidence-dossier.md)
