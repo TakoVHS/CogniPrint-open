@@ -1,10 +1,27 @@
 # Zenodo Software Preservation Plan
 
-Status: **PREPARED / NO DOI MINTED**
+Status: **EXISTING v0.1.2 DOI VERIFIED / NEXT RELEASE PREPARED**
 
-## Object to preserve
+## Existing archived object
 
-CogniPrint research software.
+A public Zenodo software record already exists:
+
+- version: `0.1.2`;
+- DOI: `10.5281/zenodo.20756421`;
+- record id: `20756421`;
+- archived title: **CogniPrint: A mathematical framework for cognitive fingerprint analysis of text**.
+
+The record was independently re-verified by the repository's Zenodo workflow on
+30 November 2026: DOI resolution succeeded, the Zenodo API returned HTTP 200,
+the DOI matched, creator matched Adriashkin, and version matched 0.1.2.
+
+The archived title is historical metadata and uses legacy terminology. Do not
+silently pretend that old Zenodo metadata already uses the current canonical
+title.
+
+## Object to preserve next
+
+CogniPrint research software under the current evidence-bounded terminology.
 
 A Zenodo software record is not the article and not the preregistration.
 
@@ -24,12 +41,17 @@ Do not create `.zenodo.json` merely to duplicate fields already present in
 
 ## Account/linking
 
-Before release:
+Because a real CogniPrint Zenodo record already exists, **recover/link the
+existing account/integration; do not create a duplicate account or duplicate
+v0.1.2 record**.
 
-- [ ] existing Zenodo account searched;
-- [ ] sign in/link through ORCID or GitHub where possible;
-- [ ] GitHub repository enabled in Zenodo;
-- [ ] repository ownership/connection verified.
+Before the next release:
+
+- [ ] identify the existing Zenodo account/integration that produced record 20756421;
+- [ ] sign in/recover that account;
+- [ ] link ORCID and GitHub where appropriate;
+- [ ] verify that `TakoVHS/CogniPrint-open` is enabled for release archiving;
+- [ ] verify ownership/connection before publishing another version.
 
 ## Release criteria
 
@@ -44,7 +66,10 @@ Create a DOI-bearing software release only when:
 - release notes describe scientific boundaries;
 - the tag is immutable.
 
-## Candidate release sequence
+## Candidate next-version release sequence
+
+The existing v0.1.2 DOI is preserved as historical evidence. For the next
+meaningful software version:
 
 1. freeze exact commit;
 2. update version intentionally;
@@ -55,11 +80,12 @@ Create a DOI-bearing software release only when:
 7. create GitHub release;
 8. allow Zenodo to archive the release;
 9. verify Zenodo metadata before final publication where the workflow permits;
-10. record version DOI;
-11. record concept/version relationship;
-12. add DOI to ORCID;
-13. update `CITATION.cff` with DOI;
-14. add peer-reviewed paper later through `preferred-citation`.
+10. record the new version DOI;
+11. record and verify the parent/concept-version relationship to v0.1.2;
+12. add the new software DOI to ORCID;
+13. update `CITATION.cff` so the new DOI and title describe the same software version;
+14. retain the historical v0.1.2 DOI as a documented related identifier;
+15. add the peer-reviewed paper later through `preferred-citation`.
 
 ## DOI policy
 
@@ -73,4 +99,4 @@ Each identifier names a different scholarly object.
 
 ## Current gate
 
-`ZENODO_RELEASE = PREPARED_NOT_PUBLISHED`
+`ZENODO_v0.1.2 = PUBLISHED_VERIFIED / NEXT_VERSION = NOT_PUBLISHED`
