@@ -149,6 +149,24 @@ Before creating any new scholarly account:
 3. recover an existing account where possible;
 4. create a new account only when there is no existing account.
 
+## Public website routing state
+
+A publication-hardened Vercel production deployment exists and is `READY`:
+
+- deployment: `dpl_77cPygogxun9DQq3oJEEuAEGEFm3`;
+- source commit: `f5a6ccacd1ffd80bd706ccdf6e584929a1c66157`.
+
+However the authoritative external DNS currently still points
+`cogniprint.org` and `www.cogniprint.org` to GitHub Pages.
+
+Until the owner performs the DNS cutover in
+`docs/cogniprint-domain-cutover.md`, the live public website can legitimately
+show older identity wording even though the verified Vercel deployment is
+ready.
+
+Do not treat Vercel alias assignment alone as proof that the public domain is
+serving Vercel; verify DNS and live HTTP after propagation.
+
 ## Publication-identity gate
 
 A submission is not publication-ready until:

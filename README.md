@@ -1,6 +1,6 @@
-# CogniPrint — cognitive provenance for synthetic language
+# CogniPrint — descriptive text statistics and evidence-bounded claims
 
-**CogniPrint is an open-source research framework for measuring statistical fingerprints in text and testing what evidence survives across human-and-model production chains.**
+**CogniPrint is an open-source research framework for measuring compact, interpretable statistical text profiles and testing which claims those measurements can and cannot support.**
 
 The long-term research question is larger than binary “AI vs. human” detection:
 
@@ -14,9 +14,9 @@ Current scientific readiness remains **`descriptive_only`**.
 
 A digital artifact may pass through several models, human editors, translation systems, agents, and publishing tools before it reaches a user.
 
-In that environment, “AI-generated” can become a very incomplete description. The trust problem shifts toward **cognitive provenance**: understanding measurable production traces while keeping content-derived inference separate from authenticated provenance records.
+In that environment, “AI-generated” can become a very incomplete description. The research problem is to understand measurable text statistics while keeping content-derived inference separate from authenticated provenance records.
 
-CogniPrint uses the fingerprint metaphor carefully. A fingerprint here is a reproducible statistical profile or reference distribution — not a unique biological-style identifier and not proof of a particular model or person.
+The project name is historical shorthand. Scientifically, the implemented object is a reproducible statistical profile or reference distribution — not a unique biological-style fingerprint and not proof of a particular model or person.
 
 The project asks:
 
@@ -69,7 +69,7 @@ The current release is intentionally labelled **`descriptive_only`**. Broader at
 
 Capabilities are intended to unlock only after dedicated benchmark evidence.
 
-### Level 0 — descriptive fingerprinting — implemented
+### Level 0 — descriptive text profiling — implemented
 
 Construct compact statistical profiles and measure how they behave under controlled transformations.
 
@@ -103,7 +103,7 @@ This is not a current validated capability.
 
 The next flagship experiment is a preregistration-ready blind challenge rather than a cosmetic version bump.
 
-It is designed to test — or falsify — the model-family fingerprint hypothesis using:
+It is designed to test — or falsify — the model-family information hypothesis using:
 
 - controlled source families and human controls;
 - prompt/domain/length balancing;
@@ -175,9 +175,36 @@ These boundaries are part of the design. A provenance system becomes more credib
 - Readiness: `descriptive_only`
 - External methodological reviews: `0/1`
 - Release: `v0.1.2`
-- DOI: pending direct public Zenodo verification
+- Software archive DOI (v0.1.2): `10.5281/zenodo.20756421` — public record verified
 - Repository: https://github.com/TakoVHS/CogniPrint-open
 - Project website: https://cogniprint.org
+
+## Citation and archived software
+
+Canonical researcher identity:
+
+- **Roman Adriashkin**
+- ORCID: [0009-0009-6337-1806](https://orcid.org/0009-0009-6337-1806)
+- affiliation for scholarly metadata: **Independent Researcher**
+- contact: `roman@cogniprint.org`
+
+The historical software release `v0.1.2` is archived on Zenodo:
+
+- DOI: [10.5281/zenodo.20756421](https://doi.org/10.5281/zenodo.20756421)
+- GitHub release tag: `v0.1.2`
+- tag commit: `0a26ec183125cfea7a96b79402f280c118885b41`
+- validated release asset SHA-256:
+  `1e9092695eea3bb2d7363af223ebf5e055490721ac1986443896cd6e25b26b3f`
+
+The Zenodo record preserves the original historical title. New releases must
+use current evidence-bounded terminology rather than rewriting historical
+metadata.
+
+Publication planning and identity rules:
+
+- [research identity](docs/research-identity-and-publication-infrastructure.md)
+- [publication roadmap](docs/publication-roadmap.md)
+- [Zenodo preservation plan](docs/zenodo-software-preservation-plan.md)
 
 ## Reviewer entry points
 
@@ -186,6 +213,9 @@ These boundaries are part of the design. A provenance system becomes more credib
 - [`docs/where-cogniprint-fails.md`](docs/where-cogniprint-fails.md)
 - [`docs/fingerprint-registry-v0.1.md`](docs/fingerprint-registry-v0.1.md)
 - [`docs/current-state-summary.md`](docs/current-state-summary.md)
+- [`docs/terminology-policy.md`](docs/terminology-policy.md)
+- [`docs/research-identity-and-publication-infrastructure.md`](docs/research-identity-and-publication-infrastructure.md)
+- [`docs/publication-roadmap.md`](docs/publication-roadmap.md)
 - [`docs/evidence-dossier.md`](docs/evidence-dossier.md)
 - [`docs/external-review.md`](docs/external-review.md)
 - [`docs/reviewer-response-template.md`](docs/reviewer-response-template.md)

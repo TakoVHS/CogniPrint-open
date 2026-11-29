@@ -83,6 +83,17 @@ def check(root: Path) -> list[str]:
     if identity != expected_identity:
         errors.append("publication-readiness canonical identity drift")
 
+    website = state["external_accounts"].get("website_domain") or {}
+    if website.get("dns_state") != "OWNER_ACTION_REQUIRED":
+        errors.append(
+            "website_domain.dns_state must remain OWNER_ACTION_REQUIRED "
+            "until live DNS cutover and HTTP verification are complete"
+        )
+    if website.get("vercel_state") != "READY":
+        errors.append("website_domain verified Vercel production must be READY")
+    if not (root / "docs/cogniprint-domain-cutover.md").is_file():
+        errors.append("missing cogniprint.org DNS cutover/rollback plan")
+
     gates = state["scientific_gates"]
     required_fail_closed = {
         "human_methodological_review": "0/1",
@@ -103,6 +114,7 @@ def check(root: Path) -> list[str]:
         "docs/publication-roadmap.md",
         "docs/research-identity-and-publication-infrastructure.md",
         "docs/zenodo-software-preservation-plan.md",
+        "docs/cogniprint-domain-cutover.md",
         "paper/osf-secondary-data-registration-draft.md",
         "paper/tmlr-submission-manifest.md",
         "paper/arxiv-submission-manifest.md",
