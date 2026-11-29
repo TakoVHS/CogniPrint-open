@@ -78,12 +78,35 @@ Required:
 
 - [x] one canonical published name: Roman Adriashkin;
 - [x] ORCID recorded in repository metadata;
-- [x] public project homepage;
+- [x] public project homepage exists;
 - [x] public contact email in repository metadata;
+- [x] publication-hardened Vercel production deployment built from exact Git SHA;
+- [ ] external DNS cut over from legacy GitHub Pages records to the verified Vercel deployment;
+- [ ] live homepage/profile re-verified after DNS propagation;
 - [ ] ORCID account email verification confirmed by owner;
 - [ ] duplicate ORCID records checked;
 - [ ] OpenReview existing-profile search completed;
 - [ ] OpenReview profile active and complete.
+
+### Website publication surface
+
+Verified target deployment:
+
+- Vercel project: `cogniprint-org`;
+- production deployment: `dpl_77cPygogxun9DQq3oJEEuAEGEFm3`;
+- source commit: `f5a6ccacd1ffd80bd706ccdf6e584929a1c66157`;
+- deployment state: `READY`.
+
+The external DNS still routes the domain to GitHub Pages and must be changed by
+the domain owner before the publication-hardened surface becomes the live
+origin.
+
+Exact cutover/rollback plan:
+
+`docs/cogniprint-domain-cutover.md`
+
+This is an infrastructure identity blocker only; it does not alter the
+scientific human-review gate.
 
 ## Phase 1 — human methodological review
 
