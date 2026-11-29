@@ -11,7 +11,7 @@ The purpose of this reviewer bundle is to support a real external methodological
 ## Current public baseline
 
 - Release: `v0.1.2`
-- DOI reference: `10.5281/zenodo.20756421` — **pending direct public Zenodo verification; do not treat as independently verified**
+- Software archive DOI: `10.5281/zenodo.20756421` — **public record verified for v0.1.2**
 - Repository: `https://github.com/TakoVHS/CogniPrint-open`
 - Scientific readiness: `descriptive_only`
 - External methodological reviews: `0/1`
@@ -67,4 +67,4 @@ Endorsement is not requested. A negative or mixed assessment is useful evidence.
 - Manuscript source: `paper/main.tex`
 - Evidence dossier: `docs/evidence-dossier.md`
 
-The DOI should be added to reviewer-facing citation instructions only after the public Zenodo record is directly verified.
+The historical v0.1.2 Zenodo DOI is verified. A new DOI should be recorded only for a future meaningful versioned software release, not minted to duplicate the existing archive.
