@@ -7,10 +7,12 @@ on:
       - '.github/workflows/verify-zenodo.yml'
       - 'audit/zenodo-blocker.md'
       - 'CITATION.cff'
+      - 'codemeta.json'
+      - 'docs/publication-readiness-status.json'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -111,19 +113,26 @@ jobs:
 
           cat "$OUT"
 
-      - name: Persist latest verification result
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-verification
+          path: |
+            audit/zenodo-verification-latest.txt
+            zenodo-verification/record.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Write verification summary
         shell: bash
         run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add audit/zenodo-verification-latest.txt
-          if git diff --cached --quiet; then
-            echo 'No verification result change.'
-          else
-            git commit -m 'chore(audit): persist latest Zenodo verification result'
-            git push
-          fi
+          {
+            echo '## Zenodo verification'
+            echo
+            echo '\`\`\`text'
+            cat audit/zenodo-verification-latest.txt
+            echo '\`\`\`'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Enforce verification gate
         shell: bash
