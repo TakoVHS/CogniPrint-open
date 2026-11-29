@@ -1,22 +1,23 @@
 cff-version: 1.2.0
+type: software
 message: "If you use CogniPrint in your research, please cite it as follows."
-title: "CogniPrint: A mathematical framework for cognitive fingerprint analysis of text"
+title: "CogniPrint: Reproducible text statistics and evidence-bounded claims"
 authors:
   - family-names: "Adriashkin"
     given-names: "Roman"
     orcid: "https://orcid.org/0009-0009-6337-1806"
-    affiliation: "CogniPrint Research Initiative"
+    affiliation: "Independent Researcher"
 version: "0.1.2"
 date-released: 2026-06-18
 url: "https://cogniprint.org"
 repository-code: "https://github.com/TakoVHS/CogniPrint-open"
 license: MIT
-abstract: "CogniPrint is an open research framework for constructing compact, interpretable statistical fingerprints of text, studying their similarity and stability under controlled perturbations, and developing reproducible methods for future synthetic-language provenance research. Current scientific status remains descriptive_only; model-family attribution, human-AI intervention mapping, and provenance fusion are research targets rather than validated capabilities."
+abstract: "CogniPrint is an open research framework for constructing compact, interpretable statistical text profiles, studying their similarity and stability under controlled perturbations, and testing which claims those measurements can and cannot support. Current scientific status remains descriptive_only; model-family attribution, human-AI intervention mapping, and provenance fusion are research targets rather than validated capabilities."
 keywords:
   - "statistical text analysis"
-  - "cognitive fingerprint"
+  - "statistical text profiles"
   - "synthetic language"
-  - "content provenance"
+  - "authenticated provenance interfaces"
   - "human AI coauthoring"
   - "reproducible research"
   - "controlled perturbations"
