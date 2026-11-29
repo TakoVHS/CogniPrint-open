@@ -1,0 +1,57 @@
+{
+  "schema": "known-membership-research-lock-v0.2-candidate",
+  "status": "NOT_FROZEN",
+  "human_review_gate": "0/1",
+  "review_target_commit": "3d8b4e921b855eca85f7777d59869962fdbc7646",
+  "confirmatory_data_accessed": false,
+  "required_before_freeze": {
+    "all_human_review_points_dispositioned": false,
+    "deep_research_A_to_J_dispositioned": false,
+    "corpus_eligibility_verified_from_documentation": false,
+    "existing_data_disclosure_finalized": false,
+    "family_ontology_frozen": false,
+    "family_panel_seed_frozen": false,
+    "matched_geometry_verified": false,
+    "finite_population_sampling_plan_frozen": false,
+    "competence_metric_frozen": false,
+    "outcome_labels_frozen": false,
+    "contamination_audit_passed": false,
+    "environment_lock_generated": false,
+    "adapter_synthetic_tests_passed": false,
+    "custody_mode_selected": false,
+    "exact_head_ci_passed": false
+  },
+  "candidate_geometry": {
+    "source_classes": 7,
+    "human_classes": 1,
+    "machine_families": 6,
+    "per_family_total": 3000,
+    "train": 1536,
+    "evaluation_frame": 1464,
+    "certificate": 864,
+    "test": 600,
+    "thresholds": [0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99],
+    "nonzero_thresholds": 9,
+    "bounds_per_fold": 63
+  },
+  "candidate_primary_rules": {
+    "delta": 0.10,
+    "global_alpha": 0.05,
+    "competence_metric": "balanced_accuracy",
+    "competence_threshold": 0.60,
+    "negative_replication_lift_ceiling": 1.20,
+    "strong_reversal_lift_floor": 1.50
+  },
+  "artifacts_to_hash_at_freeze": [
+    "confirmatory corpus manifest",
+    "family-panel selection manifest",
+    "adapter",
+    "analysis script",
+    "finite-population bound implementation",
+    "environment lock",
+    "contamination audit",
+    "synthetic end-to-end reference artifact",
+    "final preregistration"
+  ],
+  "hard_rule": "NO CONFIRMATORY RUN UNTIL status=FROZEN AND every required_before_freeze value is true"
+}
