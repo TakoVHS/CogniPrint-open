@@ -217,6 +217,6 @@ The status may change from `PRE-FREEZE` to `FROZEN` only when:
 - [ ] stop/claim-narrowing criteria are frozen;
 - [ ] protocol file SHA-256 is preserved;
 - [ ] external timestamped preregistration is complete;
-- [ ] CI/runtime validation required by issue #30 has actually executed or an equivalent reproducible runner record is archived.
+- [x] CI/runtime validation required by issue #30 has actually executed; issue #30 closed on 24 November 2026.
 
 Until every box is satisfied, Challenge 001 Stage B remains **NOT AUTHORISED TO START**.

@@ -17,7 +17,7 @@ This packet may be submitted only when all of the following are true:
 - source families, sample counts, languages/domains and holdouts are frozen;
 - minimum-evidence, OOD/UNKNOWN and calibration methods are frozen;
 - exclusions, primary metrics and stop/claim-narrowing criteria are frozen;
-- issue #30 has actual executed runtime-test evidence or an equivalent reproducible-runner record exists;
+- issue #30 has actual executed runtime-test evidence or an equivalent reproducible-runner record exists (satisfied: issue #30 closed 24 November 2026);
 - no sealed Stage B analysis has occurred.
 
 If any item is false, the preregistration remains `HOLD`.
@@ -350,7 +350,7 @@ Do not choose embargo merely to hide an unfavourable result or an incomplete pro
 
 - [ ] `RESEARCH_FREEZE_001.md` says `FROZEN`;
 - [ ] no unresolved placeholders remain in the frozen protocol;
-- [ ] issue #30 has actual executed test evidence or equivalent runner evidence;
+- [x] issue #30 has actual executed test evidence; issue #30 closed 24 November 2026;
 - [ ] source/model list is exact and versioned;
 - [ ] sample counts/strata are exact;
 - [ ] minimum-evidence/OOD/calibration methods are exact;

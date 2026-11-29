@@ -1,6 +1,6 @@
 # CogniPrint Trust & Claim Status
 
-Status date: 2026-07-26
+Status date: 2026-11-30
 
 This page is the canonical public trust summary for CogniPrint. It is not a marketing page and it does not expand scientific readiness beyond `descriptive_only`.
 
@@ -58,29 +58,26 @@ This means CogniPrint currently supports reproducible measurement and evidence s
 
 ## Current execution evidence status
 
-### GitHub Actions
+### Hosted GitHub Actions
 
-`NOT_EXECUTED`
+`PASS` for the runner-execution infrastructure gate.
 
-A minimal Runner Canary was created with no checkout, dependencies, cache, matrix or secrets. The job was created, but GitHub reported `steps: []`; neither the shell canary nor `python --version` executed. A control rerun after GitHub reported Actions operational produced the same outcome.
+On 24 November 2026, `Runner Canary Current` run `45371785458` completed successfully. The hosted-runner log contained:
 
-Therefore the project must not describe those runs as:
+```text
+RUNNER_EXECUTED
+Python 3.14.4
+PYTHON_EXECUTED
+```
 
-- tests failed;
-- tests passed;
-- partially validated.
+Issue #30 is closed. Subsequent Stage A Methods CI and RAID M2 Development CI executed successfully on Python 3.10 / 3.11 / 3.12; Public Release CI and RAID Pilot Adapter CI also executed successfully. A pinned RAID M2 external run was independently repeated with byte-identical persisted `m2-results.json`.
 
-The correct statement is:
+This closes the execution-infrastructure blocker only. It does **not** change:
 
-> CI execution: NOT_EXECUTED — runner did not reach the first executable step.
-
-### Local exact-snapshot execution
-
-`NOT_EXECUTED`
-
-The current local execution environment could not resolve/fetch `github.com`, so it could not obtain an exact repository snapshot for the requested Python 3.10/3.11/3.12 execution matrix. This is not a local PASS or FAIL.
-
-Issue #30 closes only after the trust/evaluator tests actually execute on a functioning runner and the runner/Python versions, commit SHA, job logs and test counts are preserved.
+- scientific readiness: `descriptive_only`;
+- human methodological review: `0/1`;
+- research freeze: `PRE-FREEZE`;
+- Stage B: `NOT_AUTHORISED_TO_START`.
 
 ## Attribution Challenge 001 — pre-freeze state
 
@@ -111,7 +108,7 @@ The Development Exposure Registry already quarantines:
 - CogniPrint `public-benchmark-v1.1`;
 - the already specified RAID `raid/train` Pilot A matrix.
 
-A Stage A public-benchmark materializer exists, but a real materialized Stage A manifest has **not yet been executed/preserved** because the available runners remain unavailable.
+Stage A development evidence has now executed, including M1, pinned RAID M2 with an independent byte-identical repeat, and M2.1 failure analysis. These exposed results remain development evidence only. Final freeze-candidate Stage A/B manifests and the final zero-overlap leakage audit are still not frozen/completed.
 
 ### Stage A / Stage B boundary
 

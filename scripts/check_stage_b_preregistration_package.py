@@ -167,7 +167,8 @@ def validate_prereg_template(payload: dict[str, Any]) -> None:
 
     gates = payload.get("execution_gates", {})
     require(gates.get("runner_gate_issue") == 30, "runner issue changed")
-    require(gates.get("runner_gate_status") == "NOT_EXECUTED", "runner falsely executed")
+    require(gates.get("runner_gate_status") == "EXECUTED", "runner gate evidence drifted")
+    require(gates.get("equivalent_reproducible_runner_record_accepted") is False, "unexpected equivalent-runner override")
     require(gates.get("real_stage_a_b_leakage_audit_status") == "NOT_EXECUTED", "fake leakage PASS")
     require(gates.get("sample_id_overlap") is None, "fake sample overlap result")
     require(gates.get("content_hash_overlap") is None, "fake content overlap result")
@@ -286,7 +287,7 @@ def validate_package(root: Path) -> dict[str, Any]:
         "research_freeze": "PRE-FREEZE",
         "stage_b_status": "NOT_AUTHORISED_TO_START",
         "external_registration": "NOT_SUBMITTED",
-        "runner_gate": "NOT_EXECUTED",
+        "runner_gate": "EXECUTED",
         "templates_validated": 2,
         "schemas_parsed": 2,
         "sanitized_release_guard": "PASS",

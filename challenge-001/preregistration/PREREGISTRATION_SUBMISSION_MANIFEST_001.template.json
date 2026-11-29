@@ -66,7 +66,7 @@
   },
   "execution_gates": {
     "runner_gate_issue": 30,
-    "runner_gate_status": "NOT_EXECUTED",
+    "runner_gate_status": "EXECUTED",
     "equivalent_reproducible_runner_record_accepted": false,
     "stage_a_completed": true,
     "real_stage_a_b_leakage_audit_status": "NOT_EXECUTED",
@@ -89,7 +89,6 @@
   },
   "hold_reasons": [
     "RESEARCH_FREEZE_001.md remains PRE-FREEZE",
-    "issue #30 remains NOT_EXECUTED",
     "final Stage B source and holdout design is not frozen",
     "minimum-evidence, OOD/UNKNOWN, calibration and numeric stop criteria are not frozen",
     "candidate Stage B manifests and real leakage audit do not exist",

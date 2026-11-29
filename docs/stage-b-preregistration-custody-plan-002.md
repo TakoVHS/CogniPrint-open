@@ -12,14 +12,14 @@ This document does **not** freeze Challenge 001, submit a registration, create S
 - research mode: `PROOF_MODE`;
 - research state: `PRE-FREEZE`;
 - Stage B: `NOT_AUTHORISED_TO_START`;
-- completed development evidence: Stage A public benchmark materialization, RAID Pilot A, and privacy-preserving character/word n-gram comparisons;
-- current Stage A finding: both tested n-gram baselines outperformed the compact CogniPrint 12D representation on the fixed RAID Pilot A;
+- completed development evidence: Stage A M1, pinned RAID M2 with an independent byte-identical repeat, and M2.1 failure analysis;
+- current Stage A finding: the compact 12D representation did not win; a global confidence threshold did not preserve held-out coverage, fitted temperature scaling worsened held-out NLL for the 12D representation, max-confidence OOD ranking was weak, and near-zero conformal false-known behavior was driven largely by ambiguity rather than clean empty-set OOD rejection;
 - interpretation: 12D remains a compact, interpretable signal, but it is not the strongest tested classifier;
 - external preregistration: `NOT_SUBMITTED`;
 - final Research Lock 001: `NOT_CREATED`;
 - candidate sealed Stage B manifest: `NOT_CREATED`;
 - sealed labels: `NOT_CREATED`;
-- hosted-runner gate: issue #30 remains open and must not be called PASS.
+- hosted-runner gate: `PASS`; issue #30 closed on 24 November 2026 after real hosted-runner execution markers and subsequent research workflow execution. This does not authorize Stage B.
 
 The Stage A result narrows, rather than expands, the Stage B question. The preregistered primary analysis must compare CogniPrint against transparent baselines and must allow the result that CogniPrint does not outperform them.
 
@@ -321,7 +321,6 @@ After sealed predictions exist, a scientific-impacting change requires a new exp
 
 The packet must not be submitted while any of these remain unresolved:
 
-- issue #30 lacks actual hosted-runner execution markers or a formally accepted equivalent record;
 - exact Stage B source families/checkpoints/endpoints are not frozen;
 - held-out unknown-family policy is not frozen;
 - human-control definition is not frozen;
