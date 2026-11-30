@@ -204,10 +204,16 @@ Any external preregistration must state that:
 
 - the confirmatory corpus pre-existed this registration;
 - other researchers have already published analyses of it;
-- this project inspected only documentation/metadata required for eligibility
-  before Research Lock;
-- this project did not inspect confirmatory rows, family-level detector
-  outcomes, or analysis results before lock.
+- corpus selection and eligibility work used documentation/metadata rather than
+  detector outcomes;
+- if OpenTuringBench is selected, two public Data Studio preview rows were
+  inadvertently surfaced during documentation research on 30 November 2026;
+  their source-group identifiers were hashed immediately and must be excluded
+  across every source class before panel selection;
+- no family-level detector outcomes or confirmatory analysis results were
+  inspected before lock;
+- any other pre-lock candidate-corpus exposure must be appended to the exposure
+  registry rather than silently omitted.
 
 ## J. Primary claim wording
 
