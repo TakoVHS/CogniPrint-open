@@ -1,12 +1,14 @@
 # Confirmatory corpus eligibility audit — documentation only
 
-Status: **DOCUMENTATION-ONLY / NO CONFIRMATORY DATA ACCESSED / NO CORPUS FROZEN**
+Status: **DOCUMENTATION-ONLY / LIMITED PUBLIC PREVIEW EXPOSURE RECORDED / NO CORPUS FROZEN**
 
 Date: 30 November 2026
 
 Purpose: rank candidate corpora for the future Track-A negative replication using
-public documentation only. This document does not download dataset rows, inspect
-confirmatory labels/text, choose a final corpus, or authorize Research Lock.
+public documentation and schema/generation metadata. No corpus has been selected,
+downloaded for analysis, sampled, profiled, or evaluated, and no Research Lock is
+authorised. A limited accidental public-preview exposure from OpenTuringBench is
+recorded below and must be quarantined prospectively if that corpus is selected.
 
 The governing protocol remains:
 
@@ -39,7 +41,7 @@ uses different rows from the same already-exposed family regime.
 
 ## Candidate A — OpenTuringBench
 
-**Disposition: STRONG CANDIDATE / ELIGIBILITY NOT YET COMPLETE**
+**Disposition: DOCUMENTATION-GEOMETRY PASS / QUARANTINE + LICENSE-SCOPE CHECK REQUIRED / NOT FROZEN**
 
 Public documentation reports:
 
@@ -68,6 +70,49 @@ At least SOLAR, Gemma, Qwen, NeuralChat and Phi are clearly outside the named
 RAID development family set, so the documentation-level four-new-family
 criterion appears feasible without relying on Llama/Mistral as "new" families.
 
+### Documentation-level grouping and geometry result
+
+Public generation documentation now closes the main lineage question without a
+row-level corpus audit:
+
+- the human-data script defines the HuffPost URL ending as the identifier used
+  "throughout the framework" and emits the common fields `url/content/model`;
+- the merge script requires machine and human JSON to have the same columns;
+- the paper states that each LLM is prompted to generate an article from a news
+  headline and compares machine texts with the human-written texts corresponding
+  to the same headlines;
+- the paper reports 41,426 human source articles and 289,982 base machine
+  articles; `289982 = 41426 * 7`, exactly matching seven base generators.
+
+Taken together, this is sufficient for a **documentation-level** conclusion that
+`url` is the intended source-group key and that the benchmark design has far
+more than the required 3,000 headline groups. Exact common-set membership must
+still be verified by the metadata-only custodian/adapter before freeze; no text
+content is needed for that check.
+
+### Public-preview exposure incident
+
+During documentation research on 30 November 2026, a search result for the
+public Hugging Face Data Studio surfaced two OpenTuringBench preview rows
+automatically. Data Studio was not intentionally opened, no detector outcome was
+computed, and no further rows were inspected.
+
+To keep the future study prospective, the two exposed source groups are recorded
+only as SHA-256 hashes of their public `url` identifiers:
+
+- `48b123a864e9bc4e04608f4cb4731782bb9cfb0e5f7a8245acec986e35355bd5`;
+- `21dd58654d77c8b352b91c7e961533b1443f60184aa6dfcd4a3c96dd47cc89c6`.
+
+If OpenTuringBench is later selected, **both source groups must be excluded
+across human and every machine family before family-panel selection and role
+assignment**. The panel builder now supports hash-only quarantine so the raw
+identifiers need not be embedded in the research output.
+
+This incident prohibits any later statement that "no OpenTuringBench row was
+ever exposed before lock." The correct statement is that two public preview
+groups were inadvertently exposed, recorded prospectively, and quarantined
+before selection.
+
 ### Strengths
 
 - newer generator population than RAID;
@@ -77,22 +122,26 @@ criterion appears feasible without relying on Llama/Mistral as "new" families.
 - explicit unseen-generator and distribution-shift tasks;
 - authorship-attribution labels are part of the benchmark design.
 
-### Unresolved before eligibility PASS
+### Remaining before final eligibility PASS
 
-Do **not** access confirmatory rows yet. Before Research Lock, verify from schema
-and generation documentation only:
+Do **not** inspect additional corpus rows. Before Research Lock:
 
-- the exact source/article/prompt grouping key needed to prevent sibling leakage;
-- whether that grouping key is available for every selected base family;
-- whether use of CC BY-NC 4.0 is compatible with the intended research artifact
-  distribution and future software/commercial separation;
-- the exact immutable dataset revision/hash;
-- whether the selected Track-A subset can be constructed deterministically
-  without looking at performance.
+- verify the exact common-set size using identifiers only, after applying the
+  preview-exposure quarantine;
+- freeze the exact immutable dataset revision/hash (current public dataset-card
+  revision observed during this audit: `3cea15f294e074620586565b6987c8df3b807ada`);
+- constrain use to research-compatible handling under the OpenTuringBench
+  dataset-card license `CC BY-NC 4.0`; do not redistribute raw benchmark text
+  in CogniPrint software artifacts;
+- preserve the upstream News Category / HuffPost license evidence separately;
+  a Hugging Face mirror of the cited source dataset declares `CC0-1.0`, but
+  direct origin-side license verification should still be preserved at freeze;
+- verify the deterministic six-family panel and 3,000-group role construction
+  with metadata only.
 
 Until these are resolved:
 
-`OPENTURINGBENCH = CANDIDATE / NOT FROZEN`.
+`OPENTURINGBENCH = DOCUMENTATION-ELIGIBLE CANDIDATE / NOT FROZEN`.
 
 References:
 
@@ -183,8 +232,9 @@ Reference:
 
 Documentation-only ranking:
 
-1. **OpenTuringBench** — strongest current candidate for a clean new-family
-   replication, pending lineage/grouping and non-commercial-license audit.
+1. **OpenTuringBench** — strongest current candidate; lineage/grouping geometry
+   is documentation-level PASS, with preview quarantine, exact metadata common-set
+   verification, immutable revision, and license-scope preservation still required.
 2. **MAGE** — strongest alternate, pending source-by-source license and lineage
    audit.
 3. **M4** — HOLD for Track A because the license/new-family requirements are
@@ -207,4 +257,4 @@ or evaluated as confirmatory evidence before:
 
 Current state remains:
 
-`REVIEW 0/1 / PRE-FREEZE / NO CONFIRMATORY DATA / NOT_AUTHORISED_TO_START`.
+`REVIEW 0/1 / PRE-FREEZE / NO CORPUS SELECTED / LIMITED CANDIDATE PREVIEW EXPOSURE QUARANTINED / NOT_AUTHORISED_TO_START`.
