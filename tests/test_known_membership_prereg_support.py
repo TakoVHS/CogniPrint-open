@@ -28,13 +28,23 @@ envlock = load_module(
 )
 
 
-def family(family_id: str, source_type: str, groups: list[str]):
+def family(
+    family_id: str,
+    source_type: str,
+    groups: list[str],
+    *,
+    lineage_family: str | None = None,
+    development_overlap: bool = False,
+):
     return {
         "family_id": family_id,
         "source_type": source_type,
         "provider": None,
         "model_name": family_id,
         "model_version": "v1",
+        "lineage_family": lineage_family or family_id,
+        "development_overlap": development_overlap,
+        "documentation_source": "synthetic-test",
         "source_group_ids": groups,
     }
 
@@ -90,15 +100,38 @@ class PanelBuilderTests(unittest.TestCase):
         )
         self.assertEqual(len(result["common_source_groups"]), 3000)
 
-    def test_raid_machine_family_is_ineligible(self) -> None:
+    def test_exact_model_with_development_lineage_overlap_is_ineligible(self) -> None:
         groups = [f"g{i:04d}" for i in range(3100)]
         payload = {
             "families": [
                 family("human", "human", groups),
-                family("chatgpt", "machine", groups),
+                family(
+                    "meta-llama/Meta-Llama-3-8B-Instruct",
+                    "machine",
+                    groups,
+                    lineage_family="llama",
+                    development_overlap=True,
+                ),
                 *[
                     family(f"new-{i}", "machine", groups)
                     for i in range(5)
+                ],
+            ]
+        }
+        with self.assertRaises(ValueError):
+            panel.build_panel(payload, "seed")
+
+    def test_missing_overlap_classification_fails_closed(self) -> None:
+        groups = [f"g{i:04d}" for i in range(3100)]
+        ambiguous = family("ambiguous-model", "machine", groups)
+        del ambiguous["development_overlap"]
+        payload = {
+            "families": [
+                family("human", "human", groups),
+                ambiguous,
+                *[
+                    family(f"new-{i}", "machine", groups)
+                    for i in range(6)
                 ],
             ]
         }
@@ -126,7 +159,11 @@ class ContaminationAuditTests(unittest.TestCase):
     def test_hash_only_overlap_detection(self) -> None:
         dev = {
             "family_panel": [
-                {"family_id": "old-a", "source_type": "machine"}
+                {
+                    "family_id": "old-a-v1",
+                    "source_type": "machine",
+                    "lineage_family": "old-a",
+                }
             ],
             "records": [
                 {
@@ -138,7 +175,11 @@ class ContaminationAuditTests(unittest.TestCase):
         }
         confirm = {
             "family_panel": [
-                {"family_id": "new-a", "source_type": "machine"}
+                {
+                    "family_id": "new-a-v1",
+                    "source_type": "machine",
+                    "lineage_family": "new-a",
+                }
             ],
             "records": [
                 {
@@ -155,6 +196,31 @@ class ContaminationAuditTests(unittest.TestCase):
         encoded = json.dumps(result)
         self.assertNotIn("source-1", encoded)
         self.assertNotIn("source-2", encoded)
+
+    def test_lineage_overlap_detects_different_exact_model_ids(self) -> None:
+        dev = {
+            "family_panel": [
+                {
+                    "family_id": "llama-old-checkpoint",
+                    "source_type": "machine",
+                    "lineage_family": "llama",
+                }
+            ],
+            "records": [],
+        }
+        confirm = {
+            "family_panel": [
+                {
+                    "family_id": "meta-llama/Meta-Llama-3-8B-Instruct",
+                    "source_type": "machine",
+                    "lineage_family": "llama",
+                }
+            ],
+            "records": [],
+        }
+        result = contamination.audit(dev, confirm)
+        self.assertEqual(result["machine_lineage_overlap"]["count"], 1)
+        self.assertFalse(result["machine_family_disjoint_pass"])
 
 
 class EnvironmentLockTests(unittest.TestCase):
