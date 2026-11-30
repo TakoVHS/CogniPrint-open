@@ -25,7 +25,10 @@
       "minLength": 1
     },
     "license_id": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "selection_seed": {
       "type": "string",
@@ -44,18 +47,53 @@
           "source_type",
           "provider",
           "model_name",
-          "model_version"
+          "model_version",
+          "lineage_family",
+          "development_overlap"
         ],
         "properties": {
-          "family_id": {"type": "string", "minLength": 1},
+          "family_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "source_type": {
             "type": "string",
-            "enum": ["human", "machine"]
+            "enum": [
+              "human",
+              "machine"
+            ]
           },
-          "provider": {"type": ["string", "null"]},
-          "model_name": {"type": ["string", "null"]},
-          "model_version": {"type": ["string", "null"]},
-          "documentation_source": {"type": ["string", "null"]}
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documentation_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineage_family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "development_overlap": {
+            "type": "boolean"
+          }
         }
       }
     },
@@ -72,23 +110,49 @@
           "content_sha256"
         ],
         "properties": {
-          "record_id": {"type": "string", "minLength": 1},
-          "family_id": {"type": "string", "minLength": 1},
-          "source_group_id": {"type": "string", "minLength": 1},
+          "record_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_group_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "role": {
             "type": "string",
-            "enum": ["train", "certificate", "test"]
+            "enum": [
+              "train",
+              "certificate",
+              "test"
+            ]
           },
-          "domain": {"type": ["string", "null"]},
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "content_sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
           },
           "prompt_sha256": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^[0-9a-f]{64}$"
           },
-          "source_id": {"type": ["string", "null"]}
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       }
     }
