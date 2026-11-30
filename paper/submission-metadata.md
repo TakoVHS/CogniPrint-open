@@ -1,3 +1,8 @@
+> **LEGACY PREPRINT PACKAGE — NOT THE CURRENT TMLR / KNOWN-MEMBERSHIP SUBMISSION TARGET.**
+> Preserved for audit history. Canonical identity and publication planning now live in
+> `docs/research-identity-and-publication-infrastructure.md` and
+> `docs/publication-roadmap.md`.
+
 # Submission Metadata
 
 ## Author

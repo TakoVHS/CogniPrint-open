@@ -1,6 +1,6 @@
 # External methodological review request
 
-CogniPrint is an MIT-licensed open research framework for reproducible statistical fingerprints of text and evidence-bounded research on synthetic-language production.
+CogniPrint is an MIT-licensed open research framework for reproducible statistical text profiles and evidence-bounded research on what those measurements can and cannot support.
 
 ## Current scientific boundary
 
@@ -27,7 +27,7 @@ The first real pinned M2 on 24 November 2026 also did not produce a 12D win:
 | Character 3–5 hashed TF-IDF | 0.447966 | 1.241039 | 0.673324 | 0.338034 | **0.485000** |
 | Word 1–2 hashed TF-IDF | **0.515231** | **1.234877** | **0.670327** | **0.303210** | 0.512500 |
 
-The persisted M2 result was reproduced byte-for-byte in a separate external workflow run.
+The persisted M2 result was reproduced byte-for-byte in a separate runner-isolated workflow. This is deterministic re-execution evidence, not independent scientific replication.
 
 The project preserved the unfavorable result and did not change the seed, role fractions, alpha or baseline definitions after inspection.
 
@@ -56,9 +56,26 @@ Especially useful questions:
 11. Does the evidence justify retaining 12D only as an interpretable diagnostic baseline?
 12. What additional evidence is required before a genuinely sealed Stage B study is scientifically worthwhile?
 13. Is the distinction between content-derived evidence and authenticated provenance strong enough?
-14. What result would convince you the model-family fingerprint hypothesis should be abandoned?
+14. What result would convince you that the current model-family information hypothesis or known-set gate should be abandoned?
 
 A response may be a short email, a GitHub issue comment or a separate review.
+
+## Current preregistration review target
+
+The immutable preregistration target already sent to external reviewers is:
+
+`paper/known-membership-negative-replication-prereg-v0.1.md`
+
+at commit:
+
+`3d8b4e921b855eca85f7777d59869962fdbc7646`
+
+A later internal deep-research pass identified additional pre-freeze blockers
+without changing that immutable review target. See:
+
+`paper/deep-research-preflight-2026-11-30.md`
+
+The v0.1 preregistration is reviewable but **not freeze-ready**.
 
 ## Reviewer entry points
 

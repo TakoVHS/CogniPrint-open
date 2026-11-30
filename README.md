@@ -1,6 +1,6 @@
-# CogniPrint — cognitive provenance for synthetic language
+# CogniPrint — descriptive text statistics and evidence-bounded claims
 
-**CogniPrint is an open-source research framework for measuring statistical fingerprints in text and testing what evidence survives across human-and-model production chains.**
+**CogniPrint is an open-source research framework for measuring compact, interpretable text-statistics profiles and testing which claims those measurements can and cannot support.**
 
 The long-term research question is larger than binary “AI vs. human” detection:
 
@@ -14,9 +14,9 @@ Current scientific readiness remains **`descriptive_only`**.
 
 A digital artifact may pass through several models, human editors, translation systems, agents, and publishing tools before it reaches a user.
 
-In that environment, “AI-generated” can become a very incomplete description. The trust problem shifts toward **cognitive provenance**: understanding measurable production traces while keeping content-derived inference separate from authenticated provenance records.
+In that environment, “AI-generated” can become a very incomplete description. The research problem is to understand measurable text statistics while keeping content-derived inference separate from authenticated provenance records.
 
-CogniPrint uses the fingerprint metaphor carefully. A fingerprint here is a reproducible statistical profile or reference distribution — not a unique biological-style identifier and not proof of a particular model or person.
+The project name is historical shorthand. Scientifically, the implemented object is a reproducible statistical profile or reference distribution — not a unique biological-style fingerprint and not proof of a particular model or person.
 
 The project asks:
 
@@ -81,7 +81,7 @@ The tested lexical baselines outperformed the compact 12D representation.
 
 ### M2 — calibration, abstention and open-set development
 
-The first real pinned M2 run completed on 24 November 2026 with exact source/features/selection/source-contract hash gates and a separate external repeat that reproduced the persisted result byte-for-byte.
+The first real pinned M2 run completed on 24 November 2026 with exact source/features/selection/source-contract hash gates and a separate runner-isolated deterministic rerun that reproduced the persisted result byte-for-byte. This is reproducibility evidence, not independent scientific replication.
 
 Aggregate four-fold point estimates:
 
@@ -133,7 +133,7 @@ M2.1 is **exploratory failure analysis**, not a replacement for M2 #1.
 
 Capabilities are intended to unlock only after dedicated benchmark evidence.
 
-### Level 0 — descriptive fingerprinting — implemented
+### Level 0 — descriptive text profiling — implemented
 
 Construct compact statistical profiles and measure how they behave under controlled transformations.
 
@@ -167,7 +167,7 @@ This is not a current validated capability.
 
 The next flagship experiment is a preregistration-ready blind challenge rather than a cosmetic version bump.
 
-It is designed to test — or falsify — the model-family fingerprint hypothesis using:
+It is designed to test — or falsify — the model-family information hypothesis using:
 
 - controlled source families and human controls;
 - prompt/domain/length balancing;
@@ -250,6 +250,10 @@ These boundaries are part of the design. A provenance system becomes more credib
 - [`docs/where-cogniprint-fails.md`](docs/where-cogniprint-fails.md)
 - [`docs/fingerprint-registry-v0.1.md`](docs/fingerprint-registry-v0.1.md)
 - [`docs/current-state-summary.md`](docs/current-state-summary.md)
+- [`docs/terminology-policy.md`](docs/terminology-policy.md)
+- [`docs/research-identity-and-publication-infrastructure.md`](docs/research-identity-and-publication-infrastructure.md)
+- [`docs/publication-roadmap.md`](docs/publication-roadmap.md)
+- [`paper/deep-research-preflight-2026-11-30.md`](paper/deep-research-preflight-2026-11-30.md)
 - [`docs/scientific-claim-review-m2-2026-11-24.md`](docs/scientific-claim-review-m2-2026-11-24.md)
 - [`docs/evidence-dossier.md`](docs/evidence-dossier.md)
 - [`docs/external-review.md`](docs/external-review.md)

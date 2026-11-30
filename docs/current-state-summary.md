@@ -1,8 +1,8 @@
 # CogniPrint current state
 
-Status date: 24 November 2026.
+Status date: 30 November 2026.
 
-CogniPrint is an MIT-licensed research framework for constructing compact statistical fingerprints of text and building reproducible evidence about synthetic-language production processes without collapsing measurement, inference, external provenance and uncertainty into one verdict.
+CogniPrint is an MIT-licensed research framework for constructing compact statistical text profiles and building reproducible evidence about what those measurements do and do not support, without collapsing measurement, inference, authenticated provenance, and uncertainty into one verdict.
 
 ## Current scientific status
 
@@ -11,11 +11,114 @@ CogniPrint is an MIT-licensed research framework for constructing compact statis
 - Challenge 001 Stage B: `NOT_AUTHORISED_TO_START`
 - Hosted-runner execution: `PASS / ACTIVE`
 - External methodological reviews: `0/1`
+- AI adversarial review: `COMPLETED / DOES_NOT_COUNT_TOWARD_0/1`
 - Release line: `v0.1.2`
 - DOI: pending direct public Zenodo verification
 - Repository: https://github.com/TakoVHS/CogniPrint-open
 
 The current public release supports reproducible **measurement and evidence structuring**, not validated source attribution.
+
+## AI adversarial review — 25 November 2026
+
+An AI red-team review of PR #84 at historical head
+`14f029f9842f7d13d08f00550200488ca5a1de57` identified a real
+single-certificate scope-intersection defect, an underspecified least-warrant
+comparison class, missing pre-specification assumptions, missing ML-native
+risk-control prior art, and several wording/interpretation issues.
+
+The correctness defects have been repaired on the active Draft PR branch. The
+review does **not** satisfy the independent-human-review gate, which remains
+`0/1`.
+
+Scientific significance is still unresolved. The current theory manuscript is
+now explicitly framed as an ML audit note rather than a new statistical theory.
+
+Current Challenge 001 disposition:
+
+`HOLD / NOT_AUTHORISED_TO_START / REDESIGN_REQUIRED_BEFORE_ANY_FUTURE_AUTHORIZATION`
+
+No numeric Stage B parameter may be selected from exposed M2/M2.1 evaluation
+outcomes.
+
+## Deep-research pre-freeze audit — 30 November 2026
+
+A new internal adversarial pass identified unresolved freeze blockers around
+sampling-model validity, cross-corpus comparability, outcome logic, competence
+metrics, corpus-family ontology, contamination, environment pinning, and
+secondary-data preregistration disclosure.
+
+Canonical record:
+
+`paper/deep-research-preflight-2026-11-30.md`
+
+This is an internal audit and does not count toward the human review gate.
+Preregistration v0.1 remains reviewable but is **not freeze-ready**.
+
+## Candidate v0.2 pre-freeze infrastructure
+
+The immutable human-review target remains
+`paper/known-membership-negative-replication-prereg-v0.1.md` at commit
+`3d8b4e921b855eca85f7777d59869962fdbc7646`.
+
+It has **not** been silently rewritten while external review is pending.
+
+A separate candidate repair track now exists for post-review disposition:
+
+- `paper/deep-research-preflight-2026-11-30.md`;
+- `paper/known-membership-prereg-v0.2-candidate-amendments.md`;
+- `paper/known-membership-research-lock-v0.2-candidate.json`;
+- `scripts/known_membership_finite_population.py`;
+- `scripts/build_known_membership_panel.py`;
+- `scripts/audit_known_membership_contamination.py`;
+- `scripts/build_known_membership_environment_lock.py`;
+- `schemas/known-membership-family-manifest-v0.1.schema.json`.
+
+The candidate design proposes a matched finite-population benchmark geometry,
+outcome-blind family/source-group selection, exact hypergeometric confidence
+bounds for sampling without replacement, balanced-accuracy competence
+screening, hash-only cross-corpus contamination checks, and an explicit
+software-environment lock.
+
+These are **candidate repairs, not frozen protocol changes**. They become
+eligible for incorporation only after substantive human review, explicit
+disposition of every material point, and a new exact-head audit.
+
+Current gate remains:
+
+`HUMAN_REVIEW=0/1 / PREREG_v0.1=REVIEWABLE_NOT_FREEZE_READY / NO_CONFIRMATORY_DATA`
+
+## Known-membership redesign — RAID development screen
+
+A real Stage-A development screen was completed on 25 November 2026 using the
+pinned RAID source, word 1--2 TF-IDF, multinomial logistic regression, common
+source-group roles, exact one-sided Clopper--Pearson bounds, and the mandatory
+accept-all reference.
+
+Evidence:
+
+- workflow run: `45581653607`;
+- artifact id: `15006638080`;
+- artifact digest:
+  `sha256:d59a8be6a071e1827dcce3c9a57e12eadf10f239d15edd988b2f61bd2f4562c8`;
+- full interpretation:
+  `paper/known-membership-raid-dev-result-v0.1.md`.
+
+Result:
+
+- at the fixed useful-coverage screen $L_K\ge0.5$, held-out-family lift over
+  the accept-all reference ranged from approximately 0.86 to 1.00;
+- no held-out family achieved meaningful detector lift;
+- every family returned `ABSTAIN` for $\pi_U\in\{0.20,0.30,0.50\}$;
+- the apparently larger unconstrained MPT/Mistral lift occurs only at very low
+  certified known acceptance.
+
+Scientific disposition:
+
+`NEGATIVE DEVELOPMENT VIABILITY SCREEN / REDESIGN REQUIRED / DO NOT FREEZE
+CONFIRMATORY STUDY`
+
+The optional transport stress test was not run after the primary viability
+screen failed. No confirmatory corpus was accessed.
 
 ## Hosted-runner status
 
@@ -103,13 +206,13 @@ All historical input gates passed before metrics were produced:
   `e0efa8ddf06861e0fbfd2ccb76313e9451986592b5d007a7cb71d30503fd9948`;
 - selected records: exactly `500`.
 
-Primary external run:
+Primary pinned CI evidence run:
 
 - workflow run: `45370233451`;
 - evidence archive SHA-256:
   `93c2cdb6c05919fb3ba348c948c73a836358da633352e566c243dd6c8a1e2352`.
 
-An independent repeat external run `45371006757` reproduced the persisted `m2-results.json` byte-for-byte.
+A separate runner-isolated rerun `45371006757` reproduced the persisted `m2-results.json` byte-for-byte. This demonstrates deterministic re-execution, not independent scientific replication.
 
 Persisted result SHA-256:
 
@@ -299,6 +402,6 @@ Resolved:
 
 ## Positioning
 
-CogniPrint should be understood as an **evidence-first cognitive-provenance research programme**.
+CogniPrint should be understood as an **evidence-bounded text-measurement and provenance-interface research programme**.
 
 Its scientific value is not a headline AI score. It is the discipline of preserving what was measured, what was inferred, what failed, what remains unknown, and which claims the evidence still does not justify.
