@@ -94,14 +94,28 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
     if len(humans) != 1:
         raise ValueError("candidate geometry requires exactly one human class")
 
-    if len(machines) < 6:
-        raise ValueError("fewer than six eligible non-RAID machine families")
+    by_lineage: dict[str, list[dict[str, Any]]] = {}
+    for item in machines:
+        by_lineage.setdefault(str(item["lineage_family"]).strip(), []).append(item)
 
-    machines = sorted(
-        machines,
-        key=lambda item: key(seed, "family", str(item["family_id"])),
+    if len(by_lineage) < 6:
+        raise ValueError(
+            "fewer than six distinct eligible non-overlap machine lineages"
+        )
+
+    representatives: list[dict[str, Any]] = []
+    for lineage, candidates in by_lineage.items():
+        representative = min(
+            candidates,
+            key=lambda item: key(seed, "exact-family", str(item["family_id"])),
+        )
+        representatives.append(representative)
+
+    representatives = sorted(
+        representatives,
+        key=lambda item: key(seed, "lineage", str(item["lineage_family"])),
     )
-    selected = [humans[0], *machines[:6]]
+    selected = [humans[0], *representatives[:6]]
 
     group_sets: list[set[str]] = []
     for item in selected:
@@ -170,8 +184,9 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
         "selection_rule": (
             "exclude predeclared source-group SHA-256 quarantine; "
             "exclude machine classes with frozen development_overlap=true; "
-            "sha256(seed, namespace, exact family_id); first six eligible "
-            "machine classes; first 3000 common source groups"
+            "choose one deterministic exact class per lineage; choose first six "
+            "distinct eligible lineages by sha256(seed, lineage); first 3000 "
+            "common source groups"
         ),
     }
 
