@@ -1,7 +1,8 @@
 """Outcome-blind family-panel and role builder for candidate replication v0.2.
 
-Input is metadata only: family ids and source-group ids.  No raw text, detector
-scores, labels beyond source class identity, or outcome statistics are read.
+Input is metadata only: exact family ids, a frozen lineage/overlap annotation,
+and source-group ids. No raw text, detector scores, outcome statistics, or
+performance-derived family decisions are read.
 
 The candidate matched geometry requires:
 - one human source class;
@@ -25,17 +26,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
-RAID_MACHINE_FAMILIES = frozenset(
-    {
-        "chatgpt",
-        "gpt4",
-        "cohere-chat",
-        "llama-chat",
-        "mistral-chat",
-        "mpt-chat",
-    }
-)
 
 ROLE_COUNTS = {
     "train": 1536,
@@ -70,23 +60,39 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
         if len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value):
             raise ValueError("invalid quarantined source-group SHA-256")
 
-    humans = [
-        item for item in families
-        if item.get("source_type") == "human"
-    ]
-    if len(humans) != 1:
-        raise ValueError("candidate geometry requires exactly one human class")
-
+    humans = []
     machines = []
     for item in families:
-        if item.get("source_type") != "machine":
-            continue
+        source_type = item.get("source_type")
+        if source_type not in {"human", "machine"}:
+            raise ValueError("family source_type must be human or machine")
+
         family_id = str(item.get("family_id") or "").strip()
         if not family_id:
-            raise ValueError("machine family is missing family_id")
-        if family_id in RAID_MACHINE_FAMILIES:
+            raise ValueError("family is missing exact family_id")
+
+        lineage_family = str(item.get("lineage_family") or "").strip()
+        if not lineage_family:
+            raise ValueError(f"{family_id}: lineage_family must be frozen")
+
+        overlap = item.get("development_overlap")
+        if not isinstance(overlap, bool):
+            raise ValueError(
+                f"{family_id}: development_overlap must be an explicit boolean"
+            )
+
+        if source_type == "human":
+            if overlap:
+                raise ValueError("human class cannot be marked development_overlap")
+            humans.append(item)
+            continue
+
+        if overlap:
             continue
         machines.append(item)
+
+    if len(humans) != 1:
+        raise ValueError("candidate geometry requires exactly one human class")
 
     if len(machines) < 6:
         raise ValueError("fewer than six eligible non-RAID machine families")
@@ -150,6 +156,9 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
                     "provider",
                     "model_name",
                     "model_version",
+                    "lineage_family",
+                    "development_overlap",
+                    "documentation_source",
                 )
             }
             for item in selected
@@ -160,8 +169,9 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
         "quarantined_source_group_sha256": sorted(quarantine),
         "selection_rule": (
             "exclude predeclared source-group SHA-256 quarantine; "
-            "sha256(seed, namespace, id); first six eligible non-RAID "
-            "machine families; first 3000 common source groups"
+            "exclude machine classes with frozen development_overlap=true; "
+            "sha256(seed, namespace, exact family_id); first six eligible "
+            "machine classes; first 3000 common source groups"
         ),
     }
 
