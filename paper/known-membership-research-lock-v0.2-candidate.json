@@ -19,7 +19,8 @@
     "environment_lock_generated": false,
     "adapter_synthetic_tests_passed": false,
     "custody_mode_selected": false,
-    "exact_head_ci_passed": false
+    "exact_head_ci_passed": false,
+    "preview_exposure_quarantine_verified": false
   },
   "candidate_geometry": {
     "source_classes": 7,
@@ -30,17 +31,28 @@
     "evaluation_frame": 1464,
     "certificate": 864,
     "test": 600,
-    "thresholds": [0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99],
+    "thresholds": [
+      0,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      0.95,
+      0.99
+    ],
     "nonzero_thresholds": 9,
     "bounds_per_fold": 63
   },
   "candidate_primary_rules": {
-    "delta": 0.10,
+    "delta": 0.1,
     "global_alpha": 0.05,
     "competence_metric": "balanced_accuracy",
-    "competence_threshold": 0.60,
-    "negative_replication_lift_ceiling": 1.20,
-    "strong_reversal_lift_floor": 1.50
+    "competence_threshold": 0.6,
+    "negative_replication_lift_ceiling": 1.2,
+    "strong_reversal_lift_floor": 1.5
   },
   "artifacts_to_hash_at_freeze": [
     "confirmatory corpus manifest",
@@ -53,5 +65,18 @@
     "synthetic end-to-end reference artifact",
     "final preregistration"
   ],
-  "hard_rule": "NO CONFIRMATORY RUN UNTIL status=FROZEN AND every required_before_freeze value is true"
+  "hard_rule": "NO CONFIRMATORY RUN UNTIL status=FROZEN AND every required_before_freeze value is true",
+  "confirmatory_corpus_selected": null,
+  "candidate_corpus_preview_exposure_occurred": true,
+  "candidate_corpus_preview_exposure": {
+    "corpus": "OpenTuringBench",
+    "date": "2026-11-30",
+    "mechanism": "public search result surfaced two Data Studio preview rows",
+    "detector_outcomes_inspected": false,
+    "exposed_source_group_sha256": [
+      "21dd58654d77c8b352b91c7e961533b1443f60184aa6dfcd4a3c96dd47cc89c6",
+      "48b123a864e9bc4e04608f4cb4731782bb9cfb0e5f7a8245acec986e35355bd5"
+    ],
+    "required_disposition_if_selected": "exclude both source groups across all source classes before panel selection"
+  }
 }
