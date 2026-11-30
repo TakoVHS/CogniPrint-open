@@ -258,6 +258,84 @@ Reference:
 - Li et al. (2024), *MAGE: Machine-generated Text Detection in the Wild*,
   ACL 2024, DOI: `10.18653/v1/2024.acl-long.3`.
 
+## Candidate D — TXD-22
+
+**Disposition: DOCUMENTATION-GEOMETRY PASS FOR CANDIDATE v0.2 / NOT SELECTED / MODEL-VERSION PROVENANCE + IMMUTABLE FILE IDENTITY PENDING**
+
+Public Mendeley metadata for TXD-22 Version 1 (DOI
+`10.17632/prcjcggtjf.1`, published 1 July 2026) reports:
+
+- 66,000 question-answer samples;
+- exactly 22 classes with exactly 3,000 samples per class;
+- 17 named AI-source classes, one human class and four mixed-authorship classes;
+- a single CSV with `Question / Answer / Source`;
+- CC BY 4.0;
+- AI generation between January and March 2025 under a unified prompting
+  strategy;
+- approximately 350 consenting human contributors and no retained PII.
+
+The associated 2026 PLOS ONE methodology and public peer-review record provide
+the key grouping fact missing from the older candidates:
+
+> the prompt bank contains 3,000 unique prompts and the same 3,000 prompts were
+> put verbatim to every source.
+
+The paper also states that evaluation splits were prompt-aware: every response
+derived from one prompt stays in one partition.
+
+### Candidate-v0.2 geometry consequence
+
+This is a direct documentation-level match to the candidate geometry:
+
+- one benchmark-defined human source class;
+- at least six clearly non-RAID AI source lineages are available even after
+  conservatively excluding ChatGPT, LLaMA and Mistral;
+- examples of clearly distinct non-RAID source labels include Gemini, Claude,
+  Grok, DeepSeek, Qwen and Gemma;
+- exactly 3,000 common prompts are documented for every source class;
+- the frozen role counts `1536 + 864 + 600 = 3000` therefore fit without
+  changing the candidate geometry;
+- a future adapter can use a normalized/hash-bound `Question` identifier as
+  the source-group key, but it must not be implemented against real rows before
+  the review/freeze gates.
+
+Unlike OpenTuringBench and MAGE, no within-lineage duplication is needed to
+reach six distinct non-overlap source lineages.
+
+### Remaining blockers before eligibility PASS
+
+TXD-22 is **not selected**. Before Research Lock, verify from documentation and
+immutable repository metadata only:
+
+- whether each named AI source is identified more finely than the public
+  service/system label; if no exact model/version exists, human review must
+  explicitly accept benchmark-defined source-system identity as the finest
+  reproducible class;
+- the exact immutable Version-1 file checksum / storage identity;
+- that all 3,000 prompt identifiers are present exactly once for each selected
+  source class after the published quality-control pipeline;
+- the frozen mapping from `Source` labels to `family_id`,
+  `lineage_family` and `development_overlap`;
+- that the human-consent/licensing statements and CC BY 4.0 terms are preserved
+  in the Research Lock evidence;
+- existing-data disclosure: the corpus and an attribution paper pre-exist this
+  preregistration, so no prior published detector outcomes may be used to
+  choose the six classes, seed, thresholds, or exclusions.
+
+No TXD-22 dataset row or table example was opened in this audit.
+
+Until those checks are complete:
+
+`TXD22 = DOCUMENTATION-GEOMETRY PASS / NOT SELECTED / NOT FROZEN`.
+
+References:
+
+- Iqbal & Kashem (2026), TXD-22 Version 1, Mendeley Data,
+  DOI `10.17632/prcjcggtjf.1`;
+- Iqbal & Kashem (2026), *SiBot: A hybrid framework for fine-grained semantic
+  attribution of AI-generated text and its production deployment*, PLOS ONE,
+  DOI `10.1371/journal.pone.0357405`.
+
 ## Candidate C — M4
 
 **Disposition: HOLD / NOT PREFERRED FOR TRACK A**
@@ -291,20 +369,26 @@ Reference:
 
 Documentation-only ranking:
 
-1. **OpenTuringBench** — strong v0.1 candidate with unusually clean common-group
+1. **TXD-22** — strongest documentation-level candidate for the strict v0.2
+   geometry: 3,000 unique prompts are documented as verbatim-common to every
+   source, there are many clearly non-RAID source lineages, and CC BY 4.0 plus
+   human-consent/PII statements are explicit. Exact model-version provenance
+   and immutable file identity remain gates.
+2. **OpenTuringBench** — strong v0.1 candidate with unusually clean common-group
    documentation, but only five clearly non-overlap base lineages for candidate
    v0.2.
-2. **MAGE** — strong v0.1 candidate with many exact model classes and documented
+3. **MAGE** — strong v0.1 candidate with many exact model classes and documented
    original-source alignment, but its seven official source-model lineages leave
    only five clearly non-overlap lineages after RAID exclusions; license metadata
    also conflicts across repository surfaces.
-3. **M4** — HOLD for Track A because the license/new-family requirements are
+4. **M4** — HOLD for Track A because the license/new-family requirements are
    not cleanly satisfied from current public documentation.
 
-**No currently audited corpus has documentation-level PASS for the candidate
-v0.2 six-distinct-lineage geometry.** The number six therefore remains a
-human-review question; it must not be silently relaxed to five merely because
-five is convenient for the available corpora.
+The candidate v0.2 six-distinct-lineage geometry is therefore **feasible without
+relaxation** on current public documentation, but only TXD-22 currently matches
+both the six-lineage requirement and the exact 3,000-common-prompt geometry
+without relying on within-lineage pseudo-replication. This is not corpus
+selection.
 
 This ranking is **not** a corpus selection.
 
