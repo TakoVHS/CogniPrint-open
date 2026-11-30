@@ -6,8 +6,12 @@ scores, labels beyond source class identity, or outcome statistics are read.
 The candidate matched geometry requires:
 - one human source class;
 - six machine families absent from the RAID development machine set;
-- at least 3,000 source groups common to all seven selected classes;
+- at least 3,000 source groups common to all seven selected classes after any
+  predeclared exposure quarantine;
 - exact roles 1,536 train / 864 certificate / 600 test.
+
+Optional input key `quarantined_source_group_sha256` contains SHA-256 hashes of
+source-group identifiers that must be excluded before common-set selection.
 
 This is candidate infrastructure only and is not active until human review and
 Research Lock.
@@ -57,6 +61,14 @@ def load_metadata(path: Path) -> dict[str, Any]:
 
 def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
     families = payload["families"]
+    quarantine = {
+        str(value).strip().lower()
+        for value in payload.get("quarantined_source_group_sha256", [])
+        if str(value).strip()
+    }
+    for value in quarantine:
+        if len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value):
+            raise ValueError("invalid quarantined source-group SHA-256")
 
     humans = [
         item for item in families
@@ -91,6 +103,8 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
             str(value).strip()
             for value in item.get("source_group_ids", [])
             if str(value).strip()
+            and hashlib.sha256(str(value).strip().encode("utf-8")).hexdigest()
+            not in quarantine
         }
         if len(groups) < 3000:
             raise ValueError(
@@ -143,7 +157,9 @@ def build_panel(payload: dict[str, Any], seed: str) -> dict[str, Any]:
         "common_source_groups": selected_groups,
         "roles": roles,
         "role_counts": dict(ROLE_COUNTS),
+        "quarantined_source_group_sha256": sorted(quarantine),
         "selection_rule": (
+            "exclude predeclared source-group SHA-256 quarantine; "
             "sha256(seed, namespace, id); first six eligible non-RAID "
             "machine families; first 3000 common source groups"
         ),
