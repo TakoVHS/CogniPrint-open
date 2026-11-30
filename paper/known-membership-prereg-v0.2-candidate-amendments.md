@@ -111,6 +111,21 @@ using the public seed before selecting six lineages. This prevents
 pseudo-replication by filling the panel with several sizes/checkpoints of the
 same source-model family.
 
+### Documentation-level feasibility note — 30 November 2026
+
+The six-distinct-lineage requirement is no longer merely aspirational. Public
+TXD-22 Version-1 documentation reports 17 AI source classes plus human, exactly
+3,000 samples per class, and the associated peer-reviewed methodology states
+that the same 3,000 unique prompts were issued verbatim to every source.
+
+This shows that the proposed `1 human + 6 distinct non-overlap machine
+lineages × 3000 common source groups` geometry can be instantiated without
+lowering the number six or counting multiple checkpoints from one lineage.
+
+TXD-22 is **not selected** by this note. Exact source/version provenance,
+immutable file identity, overlap mapping and human-review disposition remain
+required before any corpus choice or Research Lock.
+
 ## D. Competence criterion
 
 Preferred repair:
