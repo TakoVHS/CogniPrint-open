@@ -41,7 +41,7 @@ uses different rows from the same already-exposed family regime.
 
 ## Candidate A — OpenTuringBench
 
-**Disposition: DOCUMENTATION-GEOMETRY PASS / QUARANTINE + LICENSE-SCOPE CHECK REQUIRED / NOT FROZEN**
+**Disposition: v0.1 ELIGIBILITY PLAUSIBLE / v0.2 SIX-NEW-FAMILY GEOMETRY NOT YET SATISFIED / NOT FROZEN**
 
 Public documentation reports:
 
@@ -66,9 +66,25 @@ Documented base generator set includes:
 - NeuralChat-7B-v3-3;
 - Phi-3-mini-4k-instruct.
 
-At least SOLAR, Gemma, Qwen, NeuralChat and Phi are clearly outside the named
-RAID development family set, so the documentation-level four-new-family
-criterion appears feasible without relying on Llama/Mistral as "new" families.
+Under the new two-level overlap rule, SOLAR, Gemma, Qwen, NeuralChat and Phi
+are five clearly distinct candidates relative to the named RAID development
+set. Llama and Mistral require `development_overlap=true` under the
+conservative lineage interpretation because RAID already exposed Llama-Chat
+and Mistral-Chat.
+
+Therefore:
+
+- the immutable v0.1 requirement of at least four new machine families is
+  documentation-level feasible;
+- the candidate v0.2 requirement of **exactly six non-overlap machine classes**
+  is **not established by the seven base generators**: only five are cleanly
+  non-overlap under this rule.
+
+A sixth class may not be manufactured by treating another Llama/Mistral
+checkpoint as independent merely because its exact version differs. A larger
+model or unseen-generator track can count only if human review accepts the
+ontology and documentation proves the same >=3,000 common source-group
+geometry prospectively.
 
 ### Documentation-level grouping and geometry result
 
@@ -136,12 +152,15 @@ Do **not** inspect additional corpus rows. Before Research Lock:
 - preserve the upstream News Category / HuffPost license evidence separately;
   a Hugging Face mirror of the cited source dataset declares `CC0-1.0`, but
   direct origin-side license verification should still be preserved at freeze;
+- identify a sixth documentation-supported machine class with
+  `development_overlap=false` and >=3,000 common source groups, **or** accept
+  that OpenTuringBench cannot satisfy candidate v0.2 matched geometry;
 - verify the deterministic six-family panel and 3,000-group role construction
   with metadata only.
 
 Until these are resolved:
 
-`OPENTURINGBENCH = DOCUMENTATION-ELIGIBLE CANDIDATE / NOT FROZEN`.
+`OPENTURINGBENCH = v0.1-ELIGIBLE CANDIDATE / v0.2 MATCHED-GEOMETRY HOLD / NOT FROZEN`.
 
 References:
 
@@ -232,11 +251,12 @@ Reference:
 
 Documentation-only ranking:
 
-1. **OpenTuringBench** — strongest current candidate; lineage/grouping geometry
-   is documentation-level PASS, with preview quarantine, exact metadata common-set
-   verification, immutable revision, and license-scope preservation still required.
-2. **MAGE** — strongest alternate, pending source-by-source license and lineage
-   audit.
+1. **MAGE** — strongest current candidate for the stricter v0.2 six-new-family
+   geometry because it documents many more generator classes, but source-by-source
+   license, lineage ontology and exact common-group feasibility remain unresolved.
+2. **OpenTuringBench** — strongest cleanly documented candidate for immutable
+   v0.1 and a valuable fallback, but candidate v0.2 is short one clearly
+   non-overlap base family under the conservative lineage rule.
 3. **M4** — HOLD for Track A because the license/new-family requirements are
    not cleanly satisfied from current public documentation.
 
