@@ -86,8 +86,22 @@ If documentation lists more than six eligible non-RAID machine families:
 
 No family may be substituted because of detector performance.
 
-The family ontology is exact model/version level unless the source benchmark
-itself provides no finer documented identifier.
+The ontology has **two distinct levels** and neither may be inferred from
+detector performance:
+
+- `family_id`: the exact source class, preferably exact model/version;
+- `lineage_family`: a frozen coarser source-model lineage used only to assess
+  independence from the exposed RAID development families;
+- `development_overlap`: an explicit boolean fixed from documentation before
+  panel selection.
+
+Exact version difference does **not** by itself prove scientific independence.
+For example, a new Llama checkpoint may have a different `family_id` while
+remaining in an already exposed Llama lineage. Any machine class lacking an
+explicit overlap classification is ineligible and the builder fails closed.
+
+The six primary machine classes must all have
+`development_overlap=false`.
 
 ## D. Competence criterion
 
@@ -189,7 +203,8 @@ the development registry:
 - exact content SHA-256 where available;
 - prompt/source ids;
 - prompt SHA-256 where available;
-- exact generator/model-version ids.
+- exact generator/model-version ids;
+- frozen `lineage_family` values used for development-overlap control.
 
 Any exact content duplicate between development and confirmatory evaluation is
 excluded only under a rule frozen before detector outcomes are available, and
