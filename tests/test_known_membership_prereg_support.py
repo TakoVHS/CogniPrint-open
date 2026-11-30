@@ -138,6 +138,38 @@ class PanelBuilderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             panel.build_panel(payload, "seed")
 
+    def test_multiple_exact_models_do_not_inflate_lineage_count(self) -> None:
+        groups = [f"g{i:04d}" for i in range(3100)]
+        payload = {
+            "families": [
+                family("human", "human", groups),
+                *[
+                    family(f"unique-{i}", "machine", groups)
+                    for i in range(4)
+                ],
+                family(
+                    "flan-t5-small",
+                    "machine",
+                    groups,
+                    lineage_family="flan-t5",
+                ),
+                family(
+                    "flan-t5-large",
+                    "machine",
+                    groups,
+                    lineage_family="flan-t5",
+                ),
+                family(
+                    "flan-t5-xxl",
+                    "machine",
+                    groups,
+                    lineage_family="flan-t5",
+                ),
+            ]
+        }
+        with self.assertRaises(ValueError):
+            panel.build_panel(payload, "seed")
+
     def test_common_group_requirement_is_fail_closed(self) -> None:
         base = [f"g{i:04d}" for i in range(3100)]
         shifted = [f"x{i:04d}" for i in range(3100)]
