@@ -67,6 +67,29 @@ class PanelBuilderTests(unittest.TestCase):
             a["role_counts"],
         )
 
+    def test_quarantined_source_group_is_excluded_before_selection(self) -> None:
+        groups = [f"g{i:04d}" for i in range(3201)]
+        exposed = "g0000"
+        exposed_hash = __import__("hashlib").sha256(exposed.encode("utf-8")).hexdigest()
+        payload = {
+            "quarantined_source_group_sha256": [exposed_hash],
+            "families": [
+                family("human", "human", groups),
+                *[
+                    family(f"new-{i}", "machine", groups)
+                    for i in range(6)
+                ],
+            ],
+        }
+        result = panel.build_panel(payload, "public-seed")
+        self.assertNotIn(exposed, result["common_source_groups"])
+        self.assertNotIn(exposed, result["roles"])
+        self.assertEqual(
+            result["quarantined_source_group_sha256"],
+            [exposed_hash],
+        )
+        self.assertEqual(len(result["common_source_groups"]), 3000)
+
     def test_raid_machine_family_is_ineligible(self) -> None:
         groups = [f"g{i:04d}" for i in range(3100)]
         payload = {
@@ -158,6 +181,12 @@ class ResearchLockTemplateTests(unittest.TestCase):
         self.assertEqual(payload["status"], "NOT_FROZEN")
         self.assertEqual(payload["human_review_gate"], "0/1")
         self.assertFalse(payload["confirmatory_data_accessed"])
+        self.assertIsNone(payload["confirmatory_corpus_selected"])
+        self.assertTrue(payload["candidate_corpus_preview_exposure_occurred"])
+        self.assertEqual(
+            len(payload["candidate_corpus_preview_exposure"]["exposed_source_group_sha256"]),
+            2,
+        )
         self.assertTrue(payload["required_before_freeze"])
         self.assertTrue(
             all(
