@@ -171,7 +171,7 @@ References:
 
 ## Candidate B — MAGE
 
-**Disposition: STRONG ALTERNATE / SOURCE-LICENSE AUDIT REQUIRED**
+**Disposition: v0.1 ELIGIBILITY PLAUSIBLE / v0.2 SIX-LINEAGE GEOMETRY HOLD / SOURCE-LICENSE AUDIT REQUIRED**
 
 Public documentation reports:
 
@@ -184,12 +184,52 @@ Public documentation reports:
 - an original-source index used to restore alignment after filtering;
 - dedicated unseen-domain / unseen-model and paraphrase test sets.
 
-The repository is Apache-2.0 licensed, and its public documentation describes
-the dataset release and Hugging Face access.
+The repository API reports Apache-2.0, while the current README badge says
+CC BY 4.0 and the Hugging Face dataset card reports Apache-2.0. This metadata
+mismatch itself must be resolved before freeze; no single license string is
+treated as authoritative yet.
+
+The official `deployment/prepare_testbeds.py` groups the 27 model classes into
+seven source-model lineages:
+
+- OpenAI;
+- LLaMA;
+- GLM;
+- Flan-T5;
+- OPT;
+- BigScience;
+- EleutherAI.
+
+Under the conservative development-overlap rule, OpenAI and LLaMA overlap the
+RAID development regime, leaving five clearly non-overlap lineages: GLM,
+Flan-T5, OPT, BigScience and EleutherAI. Thus MAGE satisfies the immutable v0.1
+">=4 new families" requirement at documentation level, but does **not** satisfy
+the stricter candidate-v0.2 requirement of six distinct non-overlap lineages
+without a reviewed ontology change.
+
+The README further states that `source.zip` contains human-written source texts
+and corresponding LLM-generated texts, and that source CSV rows carry an
+`Index` from the original data source to restore alignment after filtering.
+This supports a prospective grouping candidate such as
+`(domain/source dataset, Index)`, but exact >=3,000 common-group feasibility
+must still be verified by a custodian from identifiers only.
+
+### Documentation-sample exposure
+
+The official MAGE README itself contains illustrative human/machine sample
+texts and a model-usage example. Those documentation examples became visible
+during this audit. They were not used to score, fit or compare any detector.
+
+If MAGE is later selected, the custodian must derive exact content hashes from
+the immutable README at repository commit
+`6d11f851184b9f04166f952ddc1f47727f36710f`, map any matching corpus records
+back to their original `Index` groups, and exclude the full matched groups
+before panel selection. This quarantine must be verified without exposing the
+remaining corpus to the researcher.
 
 ### Strengths
 
-- substantially more than four candidate non-RAID generator families;
+- substantially more than four candidate non-RAID generator classes;
 - explicit generator/source metadata;
 - original-source index is promising for lineage-safe grouping;
 - broad domain diversity;
@@ -211,7 +251,7 @@ Before any confirmatory access/freeze, reconcile:
 
 Until then:
 
-`MAGE = CANDIDATE / NOT FROZEN`.
+`MAGE = v0.1-ELIGIBLE CANDIDATE / v0.2 SIX-LINEAGE HOLD / NOT FROZEN`.
 
 Reference:
 
@@ -251,14 +291,20 @@ Reference:
 
 Documentation-only ranking:
 
-1. **MAGE** — strongest current candidate for the stricter v0.2 six-new-family
-   geometry because it documents many more generator classes, but source-by-source
-   license, lineage ontology and exact common-group feasibility remain unresolved.
-2. **OpenTuringBench** — strongest cleanly documented candidate for immutable
-   v0.1 and a valuable fallback, but candidate v0.2 is short one clearly
-   non-overlap base family under the conservative lineage rule.
+1. **OpenTuringBench** — strong v0.1 candidate with unusually clean common-group
+   documentation, but only five clearly non-overlap base lineages for candidate
+   v0.2.
+2. **MAGE** — strong v0.1 candidate with many exact model classes and documented
+   original-source alignment, but its seven official source-model lineages leave
+   only five clearly non-overlap lineages after RAID exclusions; license metadata
+   also conflicts across repository surfaces.
 3. **M4** — HOLD for Track A because the license/new-family requirements are
    not cleanly satisfied from current public documentation.
+
+**No currently audited corpus has documentation-level PASS for the candidate
+v0.2 six-distinct-lineage geometry.** The number six therefore remains a
+human-review question; it must not be silently relaxed to five merely because
+five is convenient for the available corpora.
 
 This ranking is **not** a corpus selection.
 
