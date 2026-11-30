@@ -101,7 +101,15 @@ remaining in an already exposed Llama lineage. Any machine class lacking an
 explicit overlap classification is ineligible and the builder fails closed.
 
 The six primary machine classes must all have
-`development_overlap=false`.
+`development_overlap=false` **and must represent six distinct
+`lineage_family` values**. Multiple exact checkpoints or sizes from one
+lineage cannot be counted as multiple replication families.
+
+If several eligible exact model/version classes exist inside one lineage, the
+candidate builder chooses one deterministic representative from that lineage
+using the public seed before selecting six lineages. This prevents
+pseudo-replication by filling the panel with several sizes/checkpoints of the
+same source-model family.
 
 ## D. Competence criterion
 
