@@ -49,17 +49,22 @@ def audit(dev: dict[str, Any], confirm: dict[str, Any]) -> dict[str, Any]:
             "redacted_ids_sha256": _redact(shared),
         }
 
-    dev_machine = {
-        str(f.get("family_id"))
-        for f in dev.get("family_panel", [])
-        if f.get("source_type") == "machine"
-    }
-    con_machine = {
-        str(f.get("family_id"))
-        for f in confirm.get("family_panel", [])
-        if f.get("source_type") == "machine"
-    }
-    shared_family = dev_machine & con_machine
+    def machine_lineages(payload: dict[str, Any], label: str) -> set[str]:
+        values: set[str] = set()
+        for family in payload.get("family_panel", []):
+            if family.get("source_type") != "machine":
+                continue
+            lineage = str(family.get("lineage_family") or "").strip()
+            if not lineage:
+                raise ValueError(
+                    f"{label}: machine family is missing frozen lineage_family"
+                )
+            values.add(lineage)
+        return values
+
+    dev_machine_lineages = machine_lineages(dev, "development manifest")
+    con_machine_lineages = machine_lineages(confirm, "confirmatory manifest")
+    shared_lineage = dev_machine_lineages & con_machine_lineages
 
     return {
         "schema": "known-membership-contamination-audit-v0.1",
@@ -67,12 +72,12 @@ def audit(dev: dict[str, Any], confirm: dict[str, Any]) -> dict[str, Any]:
         "development_records": len(dev_records),
         "confirmatory_records": len(con_records),
         "overlaps": overlaps,
-        "machine_family_overlap": {
-            "count": len(shared_family),
-            "redacted_ids_sha256": _redact(shared_family),
+        "machine_lineage_overlap": {
+            "count": len(shared_lineage),
+            "redacted_ids_sha256": _redact(shared_lineage),
         },
         "exact_content_overlap_pass": overlaps["content_sha256"]["count"] == 0,
-        "machine_family_disjoint_pass": len(shared_family) == 0,
+        "machine_family_disjoint_pass": len(shared_lineage) == 0,
     }
 
 
