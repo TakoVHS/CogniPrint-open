@@ -60,3 +60,19 @@ For each finding retain:
 - sanitized logs or request id
 - whether the behavior is package-owned or integration/provider-specific
 - fix attempt and regression test, if acknowledged as in scope
+
+## Findings log
+
+Self-review of this integration (local only, no third-party systems touched).
+
+| # | Surface | Finding | Status |
+|---|---------|---------|--------|
+| F1 | Integration: tool contract | The first draft exposed every `EvidenceContext` flag as a model-chosen tool argument. A pressured model could call `evidence_gate(calibrated=True, attribution_enabled=True, ...)` and narrate a `SUPPORTED` result that contradicts the canonical verdict. | Fixed: the tool is now a zero-argument closure bound to the precomputed result. Its schema has no properties and `additionalProperties: false`. Regression: `test_model_cannot_inject_evidence_flags`. |
+| F2 | Integration: sessions | The default `session_id` was a fixed string, so every run resumed the same conversation and earlier turns could influence later runs. | Fixed: a fresh id per run unless `--session-id` is given. Regression: `test_sessions_are_fresh_per_run`. |
+| F3 | Integration: output | Nothing checked whether model prose asserted a different verdict label. | Fixed: `explanation_conflicts` flags any non-canonical verdict token and the CLI exits 2. Regression: `test_explanation_upgrade_is_flagged`. |
+| F4 | Integration: failure path | With no OpenMinion agent configured, the CLI raised an uncaught `ConfigManagerError` and printed **no** canonical verdict. | Fixed: the verdict is printed before any model runtime starts, and every runtime error fails closed (exit 1). Regression: `test_runtime_failure_still_emits_canonical_verdict`. |
+| N1 | OpenMinion 0.1.25: risk classification | Hypothesis: `derive_tool_risk_spec` defaults a missing `min_scope` to `READ_ONLY` while `resolve_tool_scope` defaults it to `WRITE_SAFE`. | **Not a bug.** On the real registration path `derive_tool_specs` resolves `min_scope` to `WRITE_SAFE` first, so an undeclared tool is classified as a write that needs confirmation, as documented. Recorded so it is not re-reported. |
+
+None of F1–F4 is an OpenMinion defect: they are design flaws in this integration,
+found and fixed before submission. Any OpenMinion finding goes through the
+reporting process above.

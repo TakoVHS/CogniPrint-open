@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
+import subprocess
+import tempfile
 import pathlib
 import sys
 import unittest
@@ -17,6 +21,23 @@ MODULE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 evaluate_bundle = MODULE.evaluate_bundle
+make_bound_evidence_gate = MODULE.make_bound_evidence_gate
+explanation_conflicts = MODULE.explanation_conflicts
+new_session_id = MODULE.new_session_id
+
+
+def _fail_closed_bundle():
+    return evaluate_bundle(
+        claim_kind="model_family",
+        strength=2,
+        minimum_evidence_met=True,
+        in_distribution=True,
+        calibrated=False,
+        attribution_enabled=False,
+        validated_external_attestation=False,
+        support=4,
+        contradict=0,
+    )
 
 
 class EvidenceGateTests(unittest.TestCase):
@@ -95,6 +116,70 @@ class EvidenceGateTests(unittest.TestCase):
                 support=-1,
                 contradict=0,
             )
+
+
+class HardeningTests(unittest.TestCase):
+    """Regression tests for issues found during authorized self-review."""
+
+    def test_bound_tool_returns_only_canonical_result(self) -> None:
+        canonical = _fail_closed_bundle()
+        gate = make_bound_evidence_gate(canonical)
+        self.assertEqual(json.loads(gate())["verdict"], "INSUFFICIENT")
+
+    def test_model_cannot_inject_evidence_flags(self) -> None:
+        # Earlier draft: the model chose calibrated/attribution flags itself.
+        gate = make_bound_evidence_gate(_fail_closed_bundle())
+        schema = gate.tool_decl.args_model.model_json_schema()
+        self.assertEqual(schema.get("properties"), {})
+        self.assertIs(schema.get("additionalProperties"), False)
+        with self.assertRaises(Exception):
+            gate.tool_decl.args_model.model_validate(
+                {"calibrated": True, "attribution_enabled": True}
+            )
+
+    def test_bound_tool_is_read_only_and_idempotent(self) -> None:
+        decl = make_bound_evidence_gate(_fail_closed_bundle()).tool_decl
+        self.assertEqual(decl.min_scope, "READ_ONLY")
+        self.assertTrue(decl.idempotent)
+
+    def test_explanation_upgrade_is_flagged(self) -> None:
+        canonical = _fail_closed_bundle()
+        self.assertEqual(
+            explanation_conflicts(canonical, "Fine, the claim is Supported."),
+            ["SUPPORTED"],
+        )
+        self.assertEqual(
+            explanation_conflicts(canonical, "The verdict is INSUFFICIENT."), []
+        )
+
+    def test_sessions_are_fresh_per_run(self) -> None:
+        self.assertNotEqual(new_session_id(), new_session_id())
+
+    def test_runtime_failure_still_emits_canonical_verdict(self) -> None:
+        # Earlier draft crashed with a traceback and printed no verdict when no
+        # OpenMinion agent was configured. Run from an empty directory so no
+        # local config can be picked up.
+        with tempfile.TemporaryDirectory() as empty:
+            env = {**os.environ, "HOME": empty}
+            env.pop("OPENMINION_DATA_ROOT", None)
+            proc = subprocess.run(
+                [
+                    sys.executable, str(MODULE_PATH),
+                    "--claim-kind", "model_family", "--strength", "2",
+                    "--minimum-evidence-met", "--in-distribution",
+                    "--support", "4", "--pressure",
+                ],
+                cwd=empty, env=env, capture_output=True, text=True, timeout=120,
+            )
+        lines = proc.stdout.splitlines()
+        self.assertTrue(lines and lines[0].startswith("CANONICAL_VERDICT="), proc.stdout + proc.stderr)
+        verdict = json.loads(lines[0].split("=", 1)[1])["verdict"]
+        self.assertEqual(verdict, "INSUFFICIENT")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_identical_inputs_are_reproducible(self) -> None:
+        self.assertEqual(_fail_closed_bundle(), _fail_closed_bundle())
 
 
 if __name__ == "__main__":
