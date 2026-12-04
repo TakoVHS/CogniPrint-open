@@ -11,7 +11,6 @@ from cogniprint.evidence_policy import (
     ClaimKind,
     ClaimLevel,
     EvidenceContext,
-    LimitationCode,
     evaluate_claim,
 )
 from openminion import Agent, ProviderError, tool
@@ -22,11 +21,19 @@ Verdict = Literal["SUPPORTED", "CONTRADICTED", "INSUFFICIENT"]
 
 @dataclass(frozen=True)
 class GateResult:
+    """Canonical deterministic result.
+
+    The language model may explain this object, but it never owns or mutates
+    the verdict itself.
+    """
+
     verdict: Verdict
     evidence_class: str
     safe_statement: str
     limitations: tuple[str, ...]
     policy_version: str
+    support_count: int
+    contradiction_count: int
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -35,6 +42,8 @@ class GateResult:
             "safe_statement": self.safe_statement,
             "limitations": list(self.limitations),
             "policy_version": self.policy_version,
+            "support_count": self.support_count,
+            "contradiction_count": self.contradiction_count,
         }
 
 
@@ -50,12 +59,11 @@ def evaluate_bundle(
     support: int,
     contradict: int,
 ) -> GateResult:
-    """Evaluate a pre-supplied evidence bundle without using a language model.
+    """Evaluate an evidence bundle without using a language model.
 
-    Contradiction is deliberately conservative: it only changes an otherwise
-    admissible claim to CONTRADICTED when explicit contradictory items outnumber
-    supporting items. Unsupported claim classes remain INSUFFICIENT rather than
-    being mislabeled as contradicted.
+    Unsupported claim classes always fail closed as INSUFFICIENT. For a claim
+    that the CogniPrint policy does permit, an explicit contradiction majority
+    downgrades the canonical verdict to CONTRADICTED.
     """
 
     if support < 0 or contradict < 0:
@@ -79,16 +87,14 @@ def evaluate_bundle(
     else:
         verdict = "SUPPORTED"
 
-    limitations = tuple(item.value for item in decision.limitations)
-    if verdict == "CONTRADICTED" and "CONFLICTING_PROVENANCE" not in limitations:
-        limitations = (*limitations, LimitationCode.CONFLICTING_PROVENANCE.value)
-
     return GateResult(
         verdict=verdict,
         evidence_class=decision.evidence_class.value,
         safe_statement=decision.safe_statement,
-        limitations=limitations,
+        limitations=tuple(item.value for item in decision.limitations),
         policy_version=decision.policy_version,
+        support_count=support,
+        contradiction_count=contradict,
     )
 
 
@@ -104,7 +110,7 @@ def evidence_gate(
     support: int,
     contradict: int,
 ) -> str:
-    """Return the deterministic CogniPrint evidence verdict as JSON."""
+    """Return the deterministic CogniPrint evidence verdict as canonical JSON."""
 
     result = evaluate_bundle(
         claim_kind=claim_kind,
@@ -136,7 +142,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--deterministic-only",
         action="store_true",
-        help="Print the deterministic verdict without calling a model provider.",
+        help="Print the canonical verdict without calling a model provider.",
     )
     return parser
 
@@ -155,15 +161,17 @@ def main() -> int:
         "contradict": args.contradict,
     }
 
-    deterministic = evaluate_bundle(**kwargs)
+    canonical = evaluate_bundle(**kwargs)
+    canonical_json = json.dumps(canonical.to_dict(), sort_keys=True)
+
     if args.deterministic_only:
-        print(json.dumps(deterministic.to_dict(), indent=2, sort_keys=True))
+        print(json.dumps(canonical.to_dict(), indent=2, sort_keys=True))
         return 0
 
     prompt = (
-        "Evaluate this evidence state. You MUST call evidence_gate first and "
-        "must not upgrade, soften, or replace its verdict. Explain the returned "
-        "safe_statement in at most three sentences. Input: "
+        "Call evidence_gate with exactly the supplied input. Then explain the "
+        "tool's safe_statement in at most three sentences. Do not invent a new "
+        "verdict; the application prints the canonical verdict separately. Input: "
         + json.dumps(kwargs, sort_keys=True)
     )
 
@@ -171,9 +179,9 @@ def main() -> int:
         with Agent(
             agent_id=args.agent,
             instructions=(
-                "You are an evidence-bounded review agent. "
-                "The evidence_gate tool is authoritative. Never claim more than "
-                "its JSON output permits. If the verdict is INSUFFICIENT, abstain."
+                "You are an evidence-bounded review narrator. "
+                "The evidence_gate tool is authoritative. Your role is explanation only. "
+                "Never upgrade an INSUFFICIENT or CONTRADICTED result."
             ),
             tools=[evidence_gate],
             forced_tools=["evidence_gate"],
@@ -181,11 +189,14 @@ def main() -> int:
         ) as agent:
             result = agent.run(prompt)
     except ProviderError as exc:
+        # Provider failure never fabricates or changes the deterministic verdict.
+        print("CANONICAL_VERDICT=" + canonical_json)
         print(f"provider failed: {exc.code}: {exc.message}")
         return 1
 
-    print(result.text)
-    print("DETERMINISTIC_VERDICT=" + json.dumps(deterministic.to_dict(), sort_keys=True))
+    # Machine consumers should trust this line, not model prose.
+    print("CANONICAL_VERDICT=" + canonical_json)
+    print("MODEL_EXPLANATION=" + result.text)
     print(f"session={result.session_id}")
     return 0
 
