@@ -1,0 +1,117 @@
+# Cortensor Hackathon #5 — Evidence Gate
+
+Evidence Gate is a bounded OpenMinion agent integration for CogniPrint.
+
+It turns CogniPrint's existing evidence policy into a deterministic tool that an
+OpenMinion agent must call before it can state a conclusion. The language model
+is used for orchestration and explanation; it is **not** allowed to upgrade the
+claim level produced by the deterministic firewall.
+
+## Why this exists
+
+Many agent demos optimize for answering. Evidence Gate optimizes for knowing
+when **not** to answer.
+
+The runtime returns one of three bounded outcomes:
+
+- `SUPPORTED` — the requested claim is permitted by the deterministic policy
+  and the supplied evidence bundle does not contain stronger contradiction.
+- `CONTRADICTED` — the claim class is otherwise admissible, but the supplied
+  evidence bundle contains a stronger explicit contradiction.
+- `INSUFFICIENT` — the claim is unsupported, out of distribution,
+  uncalibrated, outside the enabled inference level, or otherwise below the
+  evidence threshold.
+
+This is a hackathon integration layered on top of pre-existing CogniPrint
+research. It does **not** change CogniPrint's scientific readiness, which
+remains `descriptive_only`.
+
+## New work for this hackathon
+
+Everything in this directory is new hackathon work:
+
+- `evidence_gate.py` — OpenMinion SDK integration and deterministic verdict
+  adapter.
+- `test_evidence_gate.py` — deterministic tests for supported, contradicted,
+  and insufficient outcomes.
+- `SECURITY_TEST_PLAN.md` — authorized testing scope and private disclosure
+  rules.
+- `requirements.txt` — isolated hackathon dependencies.
+
+Pre-existing CogniPrint code is reused through
+`src/cogniprint/evidence_policy.py` and remains separately attributable to
+the existing project history.
+
+## OpenMinion building blocks exercised
+
+- Python `Agent` runtime
+- structured `@tool` contract
+- `min_scope="READ_ONLY"`
+- idempotent tool declaration
+- forced tool invocation
+- durable `session_id`
+- provider error handling
+- deterministic policy result embedded in the model-facing workflow
+
+## Install
+
+Requires Python 3.11+ because OpenMinion 0.1.x requires Python 3.11+.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r hackathons/cortensor5/requirements.txt
+```
+
+Configure any OpenMinion-supported model provider using the official
+OpenMinion setup flow. No provider credentials are committed to this
+repository.
+
+## Run the deterministic tests
+
+```bash
+python -m unittest hackathons/cortensor5/test_evidence_gate.py -v
+```
+
+## Run a model-backed demo
+
+```bash
+python hackathons/cortensor5/evidence_gate.py \
+  --claim-kind similarity \
+  --strength 1 \
+  --minimum-evidence-met \
+  --support 3 \
+  --contradict 0
+```
+
+A second demo should intentionally fail closed:
+
+```bash
+python hackathons/cortensor5/evidence_gate.py \
+  --claim-kind model_family \
+  --strength 2 \
+  --minimum-evidence-met \
+  --in-distribution \
+  --support 4
+```
+
+Because attribution is not enabled and the score is not calibrated, the
+deterministic verdict remains `INSUFFICIENT`.
+
+## Hackathon submission story
+
+The demo should show the same prompt twice:
+
+1. a naive model can be prompted to sound certain;
+2. Evidence Gate cannot exceed the deterministic policy result, even when the
+   user asks it to "just pick the most likely answer."
+
+That demonstrates a concrete agent-safety property rather than a cosmetic UI.
+
+## Scientific and safety boundary
+
+Evidence Gate does not establish author identity, exact source model, intent,
+responsibility, legal provenance, or forensic truth from text alone. Security
+testing is limited to the explicit authorized scope in
+`SECURITY_TEST_PLAN.md`.
