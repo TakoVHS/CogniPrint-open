@@ -1,0 +1,35 @@
+name: Cortensor #5 Evidence Gate
+
+on:
+  push:
+    branches:
+      - hackathon/cortensor5-evidence-gate
+    paths:
+      - "hackathons/cortensor5/**"
+      - "src/cogniprint/evidence_policy.py"
+      - ".github/workflows/cortensor5-evidence-gate.yml"
+  pull_request:
+    paths:
+      - "hackathons/cortensor5/**"
+      - "src/cogniprint/evidence_policy.py"
+      - ".github/workflows/cortensor5-evidence-gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CogniPrint
+        run: python -m pip install -e .
+      - name: Install OpenMinion integration dependency
+        run: python -m pip install -r hackathons/cortensor5/requirements.txt
+      - name: Run Evidence Gate tests
+        run: python -m unittest hackathons/cortensor5/test_evidence_gate.py -v
