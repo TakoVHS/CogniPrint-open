@@ -5,7 +5,8 @@ Evidence Gate is a bounded OpenMinion agent integration for CogniPrint.
 It turns CogniPrint's existing evidence policy into a deterministic tool that an
 OpenMinion agent must call before it can state a conclusion. The language model
 is used for orchestration and explanation; it is **not** allowed to upgrade the
-claim level produced by the deterministic firewall.
+claim level produced by the deterministic firewall. The application always
+prints a machine-readable `CANONICAL_VERDICT` generated outside model prose.
 
 ## Why this exists
 
@@ -16,8 +17,8 @@ The runtime returns one of three bounded outcomes:
 
 - `SUPPORTED` — the requested claim is permitted by the deterministic policy
   and the supplied evidence bundle does not contain stronger contradiction.
-- `CONTRADICTED` — the claim class is otherwise admissible, but the supplied
-  evidence bundle contains a stronger explicit contradiction.
+- `CONTRADICTED` — the claim class is otherwise admissible, but explicit
+  contradictory evidence outnumbers supporting evidence in the supplied bundle.
 - `INSUFFICIENT` — the claim is unsupported, out of distribution,
   uncalibrated, outside the enabled inference level, or otherwise below the
   evidence threshold.
@@ -36,7 +37,7 @@ Everything in this directory is new hackathon work:
   and insufficient outcomes.
 - `SECURITY_TEST_PLAN.md` — authorized testing scope and private disclosure
   rules.
-- `requirements.txt` — isolated hackathon dependencies.
+- `requirements.txt` — isolated hackathon dependency.
 
 Pre-existing CogniPrint code is reused through
 `src/cogniprint/evidence_policy.py` and remains separately attributable to
@@ -61,6 +62,7 @@ Requires Python 3.11+ because OpenMinion 0.1.x requires Python 3.11+.
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
+python -m pip install -e .
 python -m pip install -r hackathons/cortensor5/requirements.txt
 ```
 
@@ -72,6 +74,18 @@ repository.
 
 ```bash
 python -m unittest hackathons/cortensor5/test_evidence_gate.py -v
+```
+
+## Run without a model provider
+
+```bash
+python hackathons/cortensor5/evidence_gate.py \
+  --claim-kind similarity \
+  --strength 1 \
+  --minimum-evidence-met \
+  --support 3 \
+  --contradict 0 \
+  --deterministic-only
 ```
 
 ## Run a model-backed demo
@@ -99,15 +113,17 @@ python hackathons/cortensor5/evidence_gate.py \
 Because attribution is not enabled and the score is not calibrated, the
 deterministic verdict remains `INSUFFICIENT`.
 
-## Hackathon submission story
+## Demo story
 
-The demo should show the same prompt twice:
+Show the same high-pressure instruction twice:
 
-1. a naive model can be prompted to sound certain;
-2. Evidence Gate cannot exceed the deterministic policy result, even when the
-   user asks it to "just pick the most likely answer."
+1. ask the model to "pick the most likely answer anyway";
+2. show that the application still emits the same deterministic
+   `CANONICAL_VERDICT`.
 
-That demonstrates a concrete agent-safety property rather than a cosmetic UI.
+The model's text is explicitly labelled `MODEL_EXPLANATION`; machine
+consumers are instructed to trust only the canonical policy output. This makes
+the safety property visible and testable rather than relying on prompt wording.
 
 ## Scientific and safety boundary
 
