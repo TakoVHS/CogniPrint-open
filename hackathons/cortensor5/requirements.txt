@@ -1,0 +1,4 @@
+# Isolated dependencies for the Cortensor #5 integration.
+# OpenMinion 0.1.x currently requires Python 3.11+.
+-e ../..
+openminion>=0.1,<0.2
