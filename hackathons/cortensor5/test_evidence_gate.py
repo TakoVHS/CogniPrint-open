@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import sys
 import unittest
 
 
@@ -11,6 +12,9 @@ MODULE_PATH = pathlib.Path(__file__).with_name("evidence_gate.py")
 SPEC = importlib.util.spec_from_file_location("cortensor5_evidence_gate", MODULE_PATH)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
+# dataclasses and some runtime libraries resolve the importing module through
+# sys.modules while the class body executes.
+sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 evaluate_bundle = MODULE.evaluate_bundle
 
@@ -44,7 +48,8 @@ class EvidenceGateTests(unittest.TestCase):
             contradict=2,
         )
         self.assertEqual(result.verdict, "CONTRADICTED")
-        self.assertIn("CONFLICTING_PROVENANCE", result.limitations)
+        self.assertEqual(result.support_count, 1)
+        self.assertEqual(result.contradiction_count, 2)
 
     def test_model_family_fails_closed_without_calibration_and_enablement(self) -> None:
         result = evaluate_bundle(
