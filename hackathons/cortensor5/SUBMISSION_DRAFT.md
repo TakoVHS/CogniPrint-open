@@ -229,17 +229,28 @@ new hackathon work.
 
 ## Demo video
 
-Status: **final verified replay published from acceptance run 47469720350.**
+Status: **demo v2 published.** Verified replay of the GitHub Actions logs of
+acceptance runs 47471698168 (main scene, after F7), 47469720350 and
+47474347071. It is presented as a replay of real CI output, not as a live
+recording.
 
 Demo: https://cortensor5-evidence-gate-demo.vercel.app
 
 Direct MP4: https://cortensor5-evidence-gate-demo.vercel.app/demo.mp4
 
-Length: 2:24. The recording is explicitly presented as a replay of the real
-GitHub Actions evidence, not as a live model run. The native-Ollama cut remains
-superseded and must not be used as evidence (#724).
+Pinned copy in this repository: `hackathons/cortensor5/media/demo_v2.mp4`
+(added in commit `80b61698746250d0f265c2f7e90aea91ece76459`).
+
+Length 2:32 · 1920 × 1080 · findings F1–F7 · 15 regression tests.
 
 Video SHA-256:
-`a9f216e661be1287a4537f1c25ed2b9143e905c01d3924230b82d60ee8417982`
+`247fe0159a1118b2054926fd96e8926bacb5cb6983c9fa15a745a8bfa56a1ca7`
+
+Superseded: demo v1 (`a9f216e661be1287a4537f1c25ed2b9143e905c01d3924230b82d60ee8417982`,
+one run, F1–F6, 14 tests). The earlier native-Ollama cut must not be used as
+evidence (#724).
+
+A fourth live run on the video commit, 47476440323, also passed: the model
+wrote "The claim is supported by the evidence.", `TOOL_EXECUTIONS=1`, exit 2.
 
 The recording sequence is documented in `DEMO_SCRIPT.md`.
