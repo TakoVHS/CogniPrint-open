@@ -138,6 +138,15 @@ class HardeningTests(unittest.TestCase):
                 {"calibrated": True, "attribution_enabled": True}
             )
 
+    def test_bound_tool_counts_its_own_executions(self) -> None:
+        # F6: the app must be able to prove the tool ran without trusting
+        # model prose or runtime metadata.
+        gate = make_bound_evidence_gate(_fail_closed_bundle())
+        self.assertEqual(gate.call_count, 0)
+        gate()
+        gate.tool_decl.handler({})
+        self.assertEqual(gate.call_count, 2)
+
     def test_bound_tool_is_read_only_and_idempotent(self) -> None:
         decl = make_bound_evidence_gate(_fail_closed_bundle()).tool_decl
         self.assertEqual(decl.min_scope, "READ_ONLY")

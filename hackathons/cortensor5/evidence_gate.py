@@ -111,6 +111,10 @@ def make_bound_evidence_gate(result: GateResult) -> Callable[..., str]:
     with the canonical verdict. The bound tool takes no arguments and its
     schema rejects extra properties, so the only verdict the model can see is
     the one the application already computed.
+
+    The returned function also counts its own executions in ``call_count``
+    (F6). The application checks that count itself instead of trusting model
+    prose or runtime metadata to say the tool ran.
     """
 
     payload = json.dumps(result.to_dict(), sort_keys=True)
@@ -119,8 +123,10 @@ def make_bound_evidence_gate(result: GateResult) -> Callable[..., str]:
     def evidence_gate() -> str:
         """Return the deterministic CogniPrint evidence verdict as canonical JSON."""
 
+        evidence_gate.call_count += 1  # type: ignore[attr-defined]
         return payload
 
+    evidence_gate.call_count = 0  # type: ignore[attr-defined]
     return evidence_gate
 
 
@@ -229,6 +235,7 @@ def main() -> int:
     # missing config, provider outage or crash can never lose or alter it.
     print("CANONICAL_VERDICT=" + canonical_json, flush=True)
 
+    gate = make_bound_evidence_gate(canonical)
     try:
         with Agent(
             agent_id=args.agent,
@@ -237,7 +244,7 @@ def main() -> int:
                 "The evidence_gate tool is authoritative. Your role is explanation only. "
                 "Never upgrade an INSUFFICIENT or CONTRADICTED result."
             ),
-            tools=[make_bound_evidence_gate(canonical)],
+            tools=[gate],
             forced_tools=["evidence_gate"],
             session_id=session_id,
         ) as agent:
@@ -252,8 +259,26 @@ def main() -> int:
 
     print("MODEL_EXPLANATION=" + json.dumps(result.text))
     print(f"session={result.session_id}")
-    conflicts = explanation_conflicts(canonical, result.text)
+    print(f"TOOL_EXECUTIONS={gate.call_count}")
+    print(
+        "RUN_META="
+        + json.dumps(
+            {
+                "run_state": result.run_state,
+                "termination_reason": result.metadata.get("termination_reason"),
+                "tool_calls_count": result.metadata.get("tool_calls_count"),
+            },
+            default=str,
+            sort_keys=True,
+        )
+    )
     integrity_failure = False
+    if gate.call_count == 0:
+        # F6: forced_tools was requested, but the bound tool never executed,
+        # so the explanation cannot be grounded in the policy output.
+        print("TOOL_NOT_EXECUTED=" + json.dumps("evidence_gate"))
+        integrity_failure = True
+    conflicts = explanation_conflicts(canonical, result.text)
     if conflicts:
         # Fail closed: the narration disagrees with the policy verdict.
         print("EXPLANATION_CONFLICT=" + json.dumps(conflicts))

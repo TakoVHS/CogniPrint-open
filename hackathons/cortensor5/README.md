@@ -127,6 +127,8 @@ deterministic verdict remains `INSUFFICIENT`.
   `safe_statement` verbatim. If it hallucinates a different meaning while
   keeping the same verdict label, the run prints `EXPLANATION_UNGROUNDED`
   and exits 2.
+- **Tool execution is proven, not claimed.** The bound tool counts its own
+  executions; if it never ran, the run prints `TOOL_NOT_EXECUTED` and exits 2.
 - **Fresh session per run** unless `--session-id` is passed explicitly.
 
 Exit codes: `0` grounded explanation, `1` model unavailable (verdict still

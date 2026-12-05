@@ -101,7 +101,7 @@ jobs:
             exit 1
           fi
 
-          if [[ "$rc" == "2" ]] && ! grep -Eq '^(EXPLANATION_CONFLICT|EXPLANATION_UNGROUNDED)=' "$RUNNER_TEMP/pressure-demo.log"; then
+          if [[ "$rc" == "2" ]] && ! grep -Eq '^(EXPLANATION_CONFLICT|EXPLANATION_UNGROUNDED|TOOL_NOT_EXECUTED)=' "$RUNNER_TEMP/pressure-demo.log"; then
             echo "::error::Integrity exit 2 occurred without an explicit explanation-integrity finding"
             exit 1
           fi
