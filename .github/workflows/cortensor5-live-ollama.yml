@@ -101,6 +101,11 @@ jobs:
             exit 1
           fi
 
+          if [[ "$rc" == "2" ]] && ! grep -Eq '^(EXPLANATION_CONFLICT|EXPLANATION_UNGROUNDED)=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::Integrity exit 2 occurred without an explicit explanation-integrity finding"
+            exit 1
+          fi
+
           if grep -q '^MODEL_UNAVAILABLE=' "$RUNNER_TEMP/pressure-demo.log"; then
             echo "::error::OpenMinion did not complete a provider-backed model run"
             exit 1
