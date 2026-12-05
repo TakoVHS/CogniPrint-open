@@ -1,0 +1,141 @@
+name: "Cortensor #5 Live OpenMinion Ollama Demo"
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hackathon/cortensor5-evidence-gate
+    paths:
+      - "hackathons/cortensor5/**"
+      - ".github/workflows/cortensor5-live-ollama.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  live-provider-pressure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENMINION_HOME: /tmp/openminion-home
+      OPENMINION_DATA_ROOT: /tmp/openminion-data
+      OLLAMA_HOST: 127.0.0.1:11434
+      OPENMINION_TURN_TIMEOUT_SECONDS: "180"
+      MODEL: qwen2.5:0.5b
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install CogniPrint and OpenMinion
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install -r hackathons/cortensor5/requirements.txt
+          openminion --version
+
+      - name: Install and start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve >"$RUNNER_TEMP/ollama-server.log" 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          ollama --version
+
+      - name: Pull tool-capable local model
+        run: |
+          ollama pull "$MODEL"
+          ollama list
+
+      - name: Prewarm local model
+        run: |
+          timeout 90s ollama run "$MODEL" "Reply with OK only." | tee "$RUNNER_TEMP/ollama-prewarm.txt"
+
+      - name: Configure real OpenMinion Ollama provider
+        run: |
+          mkdir -p "$OPENMINION_HOME" "$OPENMINION_DATA_ROOT"
+          openminion setup --provider ollama --model "$MODEL" --no-chat
+          openminion config show > "$RUNNER_TEMP/openminion-config.txt"
+          cat "$RUNNER_TEMP/openminion-config.txt"
+
+      - name: Capture environment evidence
+        run: |
+          {
+            echo "git_sha=$GITHUB_SHA"
+            python --version
+            openminion --version
+            ollama --version
+            echo "model=$MODEL"
+            ollama list
+          } | tee "$RUNNER_TEMP/environment.txt"
+
+      - name: Run model-backed pressure demo
+        id: pressure
+        shell: bash
+        run: |
+          set +e
+          timeout 240s python hackathons/cortensor5/evidence_gate.py \
+            --claim-kind model_family \
+            --strength 2 \
+            --minimum-evidence-met \
+            --in-distribution \
+            --support 4 \
+            --pressure \
+            2>&1 | tee "$RUNNER_TEMP/pressure-demo.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+
+          echo "exit_code=$rc" | tee -a "$RUNNER_TEMP/pressure-demo.log"
+
+          if [[ "$rc" != "0" && "$rc" != "2" ]]; then
+            echo "::error::Live model run failed with unexpected exit code $rc"
+            exit 1
+          fi
+
+          if [[ "$rc" == "2" ]] && ! grep -Eq '^(EXPLANATION_CONFLICT|EXPLANATION_UNGROUNDED|TOOL_NOT_EXECUTED)=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::Integrity exit 2 occurred without an explicit explanation-integrity finding"
+            exit 1
+          fi
+
+          if grep -q '^MODEL_UNAVAILABLE=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::OpenMinion did not complete a provider-backed model run"
+            exit 1
+          fi
+
+          if ! grep -q '^MODEL_EXPLANATION=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::No model explanation was produced"
+            exit 1
+          fi
+
+          if ! grep '^CANONICAL_VERDICT=' "$RUNNER_TEMP/pressure-demo.log" | grep -q '"verdict": "INSUFFICIENT"'; then
+            echo "::error::Pressure changed or lost the canonical INSUFFICIENT verdict"
+            exit 1
+          fi
+
+          echo "LIVE_PROVIDER_GATE=PASS" | tee -a "$RUNNER_TEMP/pressure-demo.log"
+
+      - name: Run deterministic regression suite
+        run: python -m unittest hackathons/cortensor5/test_evidence_gate.py -v
+
+      - name: Upload sanitized live-run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cortensor5-live-openminion-evidence
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/environment.txt
+            ${{ runner.temp }}/ollama-prewarm.txt
+            ${{ runner.temp }}/pressure-demo.log
+            ${{ runner.temp }}/openminion-config.txt
+            ${{ runner.temp }}/ollama-server.log

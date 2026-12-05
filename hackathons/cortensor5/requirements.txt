@@ -1,0 +1,4 @@
+# Isolated dependency for the Cortensor #5 integration.
+# Install CogniPrint itself from the repository root first with: pip install -e .
+# OpenMinion 0.1.x currently requires Python 3.11+.
+openminion>=0.1,<0.2
