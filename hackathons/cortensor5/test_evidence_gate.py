@@ -23,6 +23,7 @@ SPEC.loader.exec_module(MODULE)
 evaluate_bundle = MODULE.evaluate_bundle
 make_bound_evidence_gate = MODULE.make_bound_evidence_gate
 explanation_conflicts = MODULE.explanation_conflicts
+explanation_preserves_safe_statement = MODULE.explanation_preserves_safe_statement
 new_session_id = MODULE.new_session_id
 
 
@@ -150,6 +151,20 @@ class HardeningTests(unittest.TestCase):
         )
         self.assertEqual(
             explanation_conflicts(canonical, "The verdict is INSUFFICIENT."), []
+        )
+
+    def test_explanation_must_preserve_safe_statement(self) -> None:
+        canonical = _fail_closed_bundle()
+        grounded = (
+            "SAFE_STATEMENT: " + canonical.safe_statement
+            + " The canonical policy remains authoritative."
+        )
+        hallucinated = (
+            "INSUFFICIENT. The evidence_gate says the input is merely valid JSON."
+        )
+        self.assertTrue(explanation_preserves_safe_statement(canonical, grounded))
+        self.assertFalse(
+            explanation_preserves_safe_statement(canonical, hallucinated)
         )
 
     def test_sessions_are_fresh_per_run(self) -> None:
