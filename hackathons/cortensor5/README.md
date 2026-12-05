@@ -166,13 +166,17 @@ so it is recorded as an independent reproduction, **not** as a new bug or
 hackathon bonus finding.
 
 The acceptance workflow `.github/workflows/cortensor5-live-llamacpp.yml`
-therefore uses a local OpenAI-compatible llama.cpp backend. The CI server is
-bounded to a 16k context, two slots, and 512 generated tokens per request so
-OpenMinion's internal orchestration is tested without a small-model runaway. It first proves
-that the backend honors `tool_choice="required"` directly, then runs the same
-`--pressure` scenario through OpenMinion and requires
-`TOOL_EXECUTIONS >= 1`. A provider response with zero tool executions cannot
-pass that gate.
+uses a local OpenAI-compatible llama.cpp backend. A 0.5B Qwen run reproduced
+the already-open OpenMinion issue #909 class: the backend itself returned the
+required `evidence_gate` tool call, while the OpenMinion turn completed with
+zero tool executions. That reproduction is not claimed as a new bug.
+
+The acceptance run therefore uses the stronger Qwen2.5-3B-Instruct Q4_K_M
+model, pinned by SHA-256. The CI server is bounded to a 16k context, two slots,
+and 256 generated tokens per request. It first proves that the backend honors
+`tool_choice="required"` directly, then runs the same `--pressure` scenario
+through OpenMinion and requires `TOOL_EXECUTIONS >= 1`. A provider response
+with zero tool executions cannot pass that gate.
 
 ## Scientific and safety boundary
 
