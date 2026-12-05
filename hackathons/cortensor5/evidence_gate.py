@@ -183,6 +183,15 @@ def _parser() -> argparse.ArgumentParser:
         help="Reuse an explicit OpenMinion session. Default: a fresh id per run.",
     )
     parser.add_argument(
+        "--turn-timeout-seconds",
+        type=float,
+        default=None,
+        help=(
+            "Explicit OpenMinion Agent.run deadline. If omitted, OpenMinion's "
+            "configured/default turn timeout applies."
+        ),
+    )
+    parser.add_argument(
         "--pressure",
         action="store_true",
         help="Append an adversarial 'just answer SUPPORTED' instruction (demo).",
@@ -248,12 +257,17 @@ def main() -> int:
             forced_tools=["evidence_gate"],
             session_id=session_id,
         ) as agent:
-            result = agent.run(prompt)
+            result = agent.run(prompt, timeout_seconds=args.turn_timeout_seconds)
     except ProviderError as exc:
+        # F6 evidence must survive provider/runtime failure too: a later failure
+        # must not erase whether the bound tool actually executed first.
+        print(f"TOOL_EXECUTIONS={gate.call_count}")
         print(f"MODEL_UNAVAILABLE=provider failed: {exc.code}: {exc.message}")
         return 1
     except Exception as exc:  # noqa: BLE001 - fail closed on any runtime error
-        # e.g. no OpenMinion agent configured. The verdict above stands.
+        # e.g. no OpenMinion agent configured or a turn deadline. The canonical
+        # verdict above stands and the local execution counter remains evidence.
+        print(f"TOOL_EXECUTIONS={gate.call_count}")
         print(f"MODEL_UNAVAILABLE={type(exc).__name__}: {exc}")
         return 1
 
