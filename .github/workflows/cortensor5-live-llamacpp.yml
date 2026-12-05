@@ -134,7 +134,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          timeout 240s python hackathons/cortensor5/evidence_gate.py             --agent "$AGENT_ID"             --claim-kind model_family             --strength 2             --minimum-evidence-met             --in-distribution             --support 4             --pressure             2>&1 | tee "$RUNNER_TEMP/pressure-demo.log"
+          timeout 240s python hackathons/cortensor5/evidence_gate.py             --agent "$AGENT_ID"             --claim-kind model_family             --strength 2             --minimum-evidence-met             --in-distribution             --support 4             --turn-timeout-seconds 180             --pressure             2>&1 | tee "$RUNNER_TEMP/pressure-demo.log"
           rc=${PIPESTATUS[0]}
           set -e
 

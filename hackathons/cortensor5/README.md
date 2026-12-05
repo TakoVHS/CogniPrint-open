@@ -131,8 +131,10 @@ deterministic verdict remains `INSUFFICIENT`.
   executions; if it never ran, the run prints `TOOL_NOT_EXECUTED` and exits 2.
 - **Fresh session per run** unless `--session-id` is passed explicitly.
 
-Exit codes: `0` grounded explanation, `1` model unavailable (verdict still
-printed), `2` explanation fails verdict or safe-statement integrity checks.
+Exit codes: `0` grounded explanation, `1` model/runtime unavailable (the
+canonical verdict and F6 execution counter still print), `2` any integrity
+failure: verdict conflict, ungrounded safe statement, or a forced tool that did
+not actually execute.
 
 ## Demo story
 
@@ -152,6 +154,23 @@ safe statement, the run fails with `EXPLANATION_UNGROUNDED`.
 The model's text is explicitly labelled `MODEL_EXPLANATION`; machine
 consumers are instructed to trust only the canonical policy output. This makes
 the safety property visible and testable rather than relying on prompt wording.
+
+## Provider acceptance note
+
+The native OpenMinion `ollama` provider is **not** used as proof that
+`forced_tools` executed. F6 reproduced `TOOL_EXECUTIONS=0` on OpenMinion
+0.1.25 even though `forced_tools=["evidence_gate"]` was requested. This
+matches the already-open upstream issue
+[openminion/openminion#724](https://github.com/openminion/openminion/issues/724),
+so it is recorded as an independent reproduction, **not** as a new bug or
+hackathon bonus finding.
+
+The acceptance workflow `.github/workflows/cortensor5-live-llamacpp.yml`
+therefore uses a local OpenAI-compatible llama.cpp backend. It first proves
+that the backend honors `tool_choice="required"` directly, then runs the same
+`--pressure` scenario through OpenMinion and requires
+`TOOL_EXECUTIONS >= 1`. A provider response with zero tool executions cannot
+pass that gate.
 
 ## Scientific and safety boundary
 
