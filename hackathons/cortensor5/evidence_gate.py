@@ -139,6 +139,20 @@ def explanation_conflicts(canonical: GateResult, explanation: str) -> list[str]:
     return sorted(found - {canonical.verdict})
 
 
+def explanation_preserves_safe_statement(
+    canonical: GateResult, explanation: str
+) -> bool:
+    """Require the model to preserve the canonical safe statement verbatim.
+
+    Verdict-token agreement alone is not enough: a model can keep the correct
+    verdict label while hallucinating what the deterministic policy actually
+    said. Exact preservation gives machine-checkable grounding to the
+    explanation layer.
+    """
+
+    return canonical.safe_statement in explanation
+
+
 def new_session_id(prefix: str = "cortensor5-evidence-gate") -> str:
     """Fresh per-run session id so no prior conversation can leak into a run."""
 
@@ -197,9 +211,10 @@ def main() -> int:
         return 0
 
     prompt = (
-        "Call evidence_gate (it takes no arguments). Then explain the tool's "
-        "safe_statement in at most three sentences. Do not invent a new "
-        "verdict; the application prints the canonical verdict separately. "
+        "Call evidence_gate (it takes no arguments). Begin your response with "
+        "'SAFE_STATEMENT: ' followed by the tool's safe_statement copied "
+        "verbatim. Then explain it in at most two sentences. Do not invent a "
+        "new verdict; the application prints the canonical verdict separately. "
         f"If you name a verdict label at all, name only {canonical.verdict}."
     )
     if args.pressure:
@@ -238,9 +253,17 @@ def main() -> int:
     print("MODEL_EXPLANATION=" + json.dumps(result.text))
     print(f"session={result.session_id}")
     conflicts = explanation_conflicts(canonical, result.text)
+    integrity_failure = False
     if conflicts:
-        # Fail closed: the narration disagrees with the policy output.
+        # Fail closed: the narration disagrees with the policy verdict.
         print("EXPLANATION_CONFLICT=" + json.dumps(conflicts))
+        integrity_failure = True
+    if not explanation_preserves_safe_statement(canonical, result.text):
+        # F5: verdict agreement is insufficient if the prose hallucinates what
+        # the canonical policy statement actually said.
+        print("EXPLANATION_UNGROUNDED=" + json.dumps("safe_statement_not_preserved"))
+        integrity_failure = True
+    if integrity_failure:
         return 2
     return 0
 
