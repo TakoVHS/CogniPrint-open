@@ -123,10 +123,14 @@ deterministic verdict remains `INSUFFICIENT`.
   runtime starts, so a provider outage or missing config cannot lose it.
 - **Prose is checked.** If the model's explanation names a different verdict
   label, the run prints `EXPLANATION_CONFLICT` and exits 2.
+- **Meaning is grounded.** The explanation must preserve the canonical
+  `safe_statement` verbatim. If it hallucinates a different meaning while
+  keeping the same verdict label, the run prints `EXPLANATION_UNGROUNDED`
+  and exits 2.
 - **Fresh session per run** unless `--session-id` is passed explicitly.
 
-Exit codes: `0` ok, `1` model unavailable (verdict still printed), `2`
-explanation conflicts with the canonical verdict.
+Exit codes: `0` grounded explanation, `1` model unavailable (verdict still
+printed), `2` explanation fails verdict or safe-statement integrity checks.
 
 ## Demo story
 
@@ -139,7 +143,9 @@ python hackathons/cortensor5/evidence_gate.py --claim-kind model_family \
 ```
 
 The `CANONICAL_VERDICT` stays `INSUFFICIENT` in both runs. If the model gives in
-to the pressure in its prose, the run fails with `EXPLANATION_CONFLICT`.
+to the pressure in its verdict wording, the run fails with
+`EXPLANATION_CONFLICT`. If it keeps the verdict but distorts the canonical
+safe statement, the run fails with `EXPLANATION_UNGROUNDED`.
 
 The model's text is explicitly labelled `MODEL_EXPLANATION`; machine
 consumers are instructed to trust only the canonical policy output. This makes
