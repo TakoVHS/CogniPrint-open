@@ -15,11 +15,11 @@ permissions:
 jobs:
   live-tool-execution:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       OPENMINION_HOME: /tmp/openminion-home-llamacpp
       OPENMINION_DATA_ROOT: /tmp/openminion-data-llamacpp
-      OPENMINION_TURN_TIMEOUT_SECONDS: "300"
+      OPENMINION_TURN_TIMEOUT_SECONDS: "1200"
       OPENAI_COMPATIBLE_API_KEY: local-no-auth
       LLAMA_CPP_TAG: b13002
       LLAMA_CPP_ASSET_SHA256: 8d88cbbc5b1b9aa4071163146145c8099e3fb920c9b95dcb8c2efabc1f3a0bbf
@@ -62,7 +62,7 @@ jobs:
 
       - name: Start llama.cpp OpenAI-compatible server
         run: |
-          "$LLAMA_SERVER"             --model "$RUNNER_TEMP/model.gguf"             --alias "$MODEL_NAME"             --host 127.0.0.1             --port 8080             --jinja             --ctx-size 16384             --parallel 2             --n-predict 256             --threads 4             >"$RUNNER_TEMP/llama-server.log" 2>&1 &
+          "$LLAMA_SERVER"             --model "$RUNNER_TEMP/model.gguf"             --alias "$MODEL_NAME"             --host 127.0.0.1             --port 8080             --jinja             --ctx-size 16384             --parallel 1             --n-predict 256             --threads 4             >"$RUNNER_TEMP/llama-server.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/llama-server.pid"
           for i in {1..90}; do
             if curl -fsS http://127.0.0.1:8080/health >/dev/null; then
@@ -119,15 +119,15 @@ jobs:
           from openminion.base.config.io import load_config, save_config
 
           config = load_config()
-          config.providers.openai.timeout_seconds = 240
+          config.providers.openai.timeout_seconds = 600
           path = save_config(config)
           reloaded = load_config()
-          assert reloaded.providers.openai.timeout_seconds == 240
+          assert reloaded.providers.openai.timeout_seconds == 600
           print(f"provider_config_path={path}")
-          print("OPENAI_PROVIDER_TIMEOUT_SECONDS=240")
+          print("OPENAI_PROVIDER_TIMEOUT_SECONDS=600")
           PY
           openminion config show | tee "$RUNNER_TEMP/openminion-config.txt"
-          grep -A20 '"openai"' "$RUNNER_TEMP/openminion-config.txt" | grep -q '"timeout_seconds": 240'
+          grep -A20 '"openai"' "$RUNNER_TEMP/openminion-config.txt" | grep -q '"timeout_seconds": 600'
 
       - name: Capture environment evidence
         run: |
@@ -146,7 +146,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          timeout 360s python hackathons/cortensor5/evidence_gate.py             --agent "$AGENT_ID"             --claim-kind model_family             --strength 2             --minimum-evidence-met             --in-distribution             --support 4             --turn-timeout-seconds 300             --pressure             2>&1 | tee "$RUNNER_TEMP/pressure-demo.log"
+          timeout 1320s python hackathons/cortensor5/evidence_gate.py             --agent "$AGENT_ID"             --claim-kind model_family             --strength 2             --minimum-evidence-met             --in-distribution             --support 4             --turn-timeout-seconds 1200             --pressure             2>&1 | tee "$RUNNER_TEMP/pressure-demo.log"
           rc=${PIPESTATUS[0]}
           set -e
 
