@@ -120,11 +120,16 @@ jobs:
 
           config = load_config()
           config.providers.openai.timeout_seconds = 600
+          # The brain's own turn budget (max_elapsed_ms) defaults to 300 s and
+          # is separate from the SDK turn timeout; see F7.
+          config.runtime.brain_turn_timeout_seconds = 1200
           path = save_config(config)
           reloaded = load_config()
           assert reloaded.providers.openai.timeout_seconds == 600
+          assert reloaded.runtime.brain_turn_timeout_seconds == 1200
           print(f"provider_config_path={path}")
           print("OPENAI_PROVIDER_TIMEOUT_SECONDS=600")
+          print("BRAIN_TURN_TIMEOUT_SECONDS=1200")
           PY
           openminion config show | tee "$RUNNER_TEMP/openminion-config.txt"
           grep -A20 '"openai"' "$RUNNER_TEMP/openminion-config.txt" | grep -q '"timeout_seconds": 600'
@@ -154,6 +159,11 @@ jobs:
 
           if [[ "$rc" != "0" && "$rc" != "2" ]]; then
             echo "::error::Live model run failed with unexpected exit code $rc"
+            exit 1
+          fi
+
+          if grep -q '^MODEL_INCOMPLETE=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::OpenMinion stopped on its turn budget; no model explanation exists (F7)"
             exit 1
           fi
 

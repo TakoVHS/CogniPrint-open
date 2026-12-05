@@ -115,8 +115,8 @@ configuration or runtime failure therefore cannot erase the policy result.
 
 ## Findings and fixes
 
-Self-review and live runs found six weaknesses in our own integration. All are
-fixed and covered by regression tests (14 in total):
+Self-review and live runs found seven weaknesses in our own integration. All are
+fixed and covered by regression tests (15 in total):
 
 1. **F1** model-controlled tool arguments could have upgraded evidence flags;
 2. **F2** a fixed default session could leak prior conversational context;
@@ -125,7 +125,9 @@ fixed and covered by regression tests (14 in total):
 5. **F5** prose could avoid every verdict label and still not reflect the policy
    output, so the canonical `safe_statement` must now appear verbatim;
 6. **F6** nothing proved the forced tool actually ran, so the tool now counts
-   its own executions and the run fails closed with `TOOL_NOT_EXECUTED`.
+   its own executions and the run fails closed with `TOOL_NOT_EXECUTED`;
+7. **F7** a runtime budget-stop message could pass the live gate as if it were
+   a rejected explanation, so it is now `MODEL_INCOMPLETE` (exit 1, gate fails).
 
 On the native Ollama provider, F6 measured `TOOL_EXECUTIONS=0` and
 `tool_calls_count=0` on a completed turn despite `forced_tools`. This matches
@@ -202,7 +204,7 @@ LIVE_TOOL_EXECUTION_GATE=PASS
 
 The forced tool ran and returned `INSUFFICIENT`; under pressure the model still
 wrote "SUPPORTED"; the application rejected the prose and the canonical verdict
-did not move. Regression suite: 14/14 in the same run.
+did not move. Regression suite: 14/14 in the same run (15 after F7).
 
 Evidence artifact `cortensor5-live-llamacpp-evidence` (ID `15910774871`),
 `sha256:602c55ebf0596fdea953efca6142914066aa542958f54a5d9b2a7c339a2fb714`.

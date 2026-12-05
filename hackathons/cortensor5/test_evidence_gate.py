@@ -25,6 +25,7 @@ make_bound_evidence_gate = MODULE.make_bound_evidence_gate
 explanation_conflicts = MODULE.explanation_conflicts
 explanation_preserves_safe_statement = MODULE.explanation_preserves_safe_statement
 new_session_id = MODULE.new_session_id
+runtime_stopped_early = MODULE.runtime_stopped_early
 
 
 def _fail_closed_bundle():
@@ -174,6 +175,18 @@ class HardeningTests(unittest.TestCase):
         self.assertTrue(explanation_preserves_safe_statement(canonical, grounded))
         self.assertFalse(
             explanation_preserves_safe_statement(canonical, hallucinated)
+        )
+
+    def test_runtime_budget_stop_is_not_an_explanation(self) -> None:
+        # F7: verbatim reply text from CI run 47470389099.
+        stop = (
+            "cortensor5-live-llamacpp: Stopped: turn time limit reached "
+            "(300s/300s). Continue in a new turn to resume, or narrow the scope."
+        )
+        self.assertTrue(runtime_stopped_early(stop))
+        self.assertTrue(runtime_stopped_early("Stopped: turn step limit reached (8/8)."))
+        self.assertFalse(
+            runtime_stopped_early("cortensor5-live-llamacpp: The claim is SUPPORTED.")
         )
 
     def test_sessions_are_fresh_per_run(self) -> None:

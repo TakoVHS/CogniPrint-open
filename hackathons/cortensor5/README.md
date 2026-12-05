@@ -131,8 +131,9 @@ deterministic verdict remains `INSUFFICIENT`.
   executions; if it never ran, the run prints `TOOL_NOT_EXECUTED` and exits 2.
 - **Fresh session per run** unless `--session-id` is passed explicitly.
 
-Exit codes: `0` grounded explanation, `1` model/runtime unavailable (the
-canonical verdict and F6 execution counter still print), `2` any integrity
+Exit codes: `0` grounded explanation, `1` model/runtime unavailable or the
+runtime stopped on its turn budget before any explanation (`MODEL_INCOMPLETE`,
+F7; the canonical verdict and F6 execution counter still print), `2` any integrity
 failure: verdict conflict, ungrounded safe statement, or a forced tool that did
 not actually execute.
 

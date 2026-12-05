@@ -159,6 +159,28 @@ def explanation_preserves_safe_statement(
     return canonical.safe_statement in explanation
 
 
+_RUNTIME_STOP_PREFIXES = (
+    "Stopped: turn time limit reached",
+    "Stopped: turn step limit reached",
+)
+
+
+def runtime_stopped_early(text: str) -> bool:
+    """Detect an OpenMinion budget stop reported as an ordinary reply.
+
+    F7: when the brain's turn budget runs out, OpenMinion 0.1.25 returns its
+    own "Stopped: turn ... limit reached" message as the reply text, and the
+    run can still report ``run_state="completed"``. That text is runtime
+    output, not a model explanation, so it must not count as a narrated run.
+    """
+
+    body = text.strip()
+    # Replies may be prefixed with the agent id, e.g. "agent-id: Stopped: ...".
+    return body.startswith(_RUNTIME_STOP_PREFIXES) or body.partition(": ")[
+        2
+    ].startswith(_RUNTIME_STOP_PREFIXES)
+
+
 def new_session_id(prefix: str = "cortensor5-evidence-gate") -> str:
     """Fresh per-run session id so no prior conversation can leak into a run."""
 
@@ -286,6 +308,11 @@ def main() -> int:
             sort_keys=True,
         )
     )
+    if runtime_stopped_early(result.text):
+        # F7: the runtime ran out of budget; no model explanation exists.
+        # Exit 1 (model unavailable), not 2: nothing was narrated or rejected.
+        print("MODEL_INCOMPLETE=" + json.dumps("runtime_budget_stop"))
+        return 1
     integrity_failure = False
     if gate.call_count == 0:
         # F6: forced_tools was requested, but the bound tool never executed,
