@@ -1,0 +1,198 @@
+name: "Cortensor #5 Live OpenMinion llama.cpp Gate"
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hackathon/cortensor5-evidence-gate
+    paths:
+      - "hackathons/cortensor5/**"
+      - ".github/workflows/cortensor5-live-llamacpp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  live-tool-execution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENMINION_HOME: /tmp/openminion-home-llamacpp
+      OPENMINION_DATA_ROOT: /tmp/openminion-data-llamacpp
+      OPENMINION_TURN_TIMEOUT_SECONDS: "180"
+      OPENAI_COMPATIBLE_API_KEY: local-no-auth
+      LLAMA_CPP_TAG: b13002
+      LLAMA_CPP_ASSET_SHA256: 8d88cbbc5b1b9aa4071163146145c8099e3fb920c9b95dcb8c2efabc1f3a0bbf
+      MODEL_SHA256: 6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653
+      MODEL_NAME: qwen2.5-0.5b-instruct
+      AGENT_ID: cortensor5-live-llamacpp
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install CogniPrint and OpenMinion
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install -r hackathons/cortensor5/requirements.txt
+          openminion --version
+
+      - name: Download verified llama.cpp server
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/llama.tar.gz"             "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_CPP_TAG/llama-$LLAMA_CPP_TAG-bin-ubuntu-x64.tar.gz"
+          echo "$LLAMA_CPP_ASSET_SHA256  $RUNNER_TEMP/llama.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/llama"
+          tar -xzf "$RUNNER_TEMP/llama.tar.gz" -C "$RUNNER_TEMP/llama"
+          LLAMA_SERVER="$(find "$RUNNER_TEMP/llama" -type f -name llama-server | head -n1)"
+          test -n "$LLAMA_SERVER"
+          chmod +x "$LLAMA_SERVER"
+          echo "LLAMA_SERVER=$LLAMA_SERVER" >> "$GITHUB_ENV"
+          "$LLAMA_SERVER" --version | tee "$RUNNER_TEMP/llama-version.txt"
+
+      - name: Download verified Qwen2.5 0.5B GGUF
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/model.gguf"             "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+          echo "$MODEL_SHA256  $RUNNER_TEMP/model.gguf" | sha256sum -c -
+          ls -lh "$RUNNER_TEMP/model.gguf"
+
+      - name: Start llama.cpp OpenAI-compatible server
+        run: |
+          "$LLAMA_SERVER"             --model "$RUNNER_TEMP/model.gguf"             --alias "$MODEL_NAME"             --host 127.0.0.1             --port 8080             --jinja             --ctx-size 4096             --threads 4             >"$RUNNER_TEMP/llama-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/llama-server.pid"
+          for i in {1..90}; do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/health | tee "$RUNNER_TEMP/llama-health.json"
+
+      - name: Prove backend accepts required tool choice
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/direct-probe.json" <<'JSON'
+          {
+            "model": "qwen2.5-0.5b-instruct",
+            "messages": [
+              {"role": "user", "content": "Call evidence_gate now. Do not answer in prose."}
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "evidence_gate",
+                  "description": "Return the deterministic evidence verdict.",
+                  "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "tool_choice": "required",
+            "temperature": 0,
+            "max_tokens": 128
+          }
+          JSON
+          curl -fsS http://127.0.0.1:8080/v1/chat/completions             -H "Content-Type: application/json"             -H "Authorization: Bearer local-no-auth"             --data-binary @"$RUNNER_TEMP/direct-probe.json"             | tee "$RUNNER_TEMP/direct-probe-response.json"
+          python - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "direct-probe-response.json"
+          data = json.loads(p.read_text())
+          calls = data["choices"][0]["message"].get("tool_calls") or []
+          assert calls, data
+          assert calls[0]["function"]["name"] == "evidence_gate", calls
+          print("DIRECT_REQUIRED_TOOL_CHOICE=PASS")
+          PY
+
+      - name: Configure OpenMinion through OpenAI-compatible adapter
+        run: |
+          mkdir -p "$OPENMINION_HOME" "$OPENMINION_DATA_ROOT"
+          openminion setup             --provider custom-openai-compatible             --api-format openai-compatible             --base-url http://127.0.0.1:8080/v1             --model "$MODEL_NAME"             --agent "$AGENT_ID"             --no-focus
+          openminion config show | tee "$RUNNER_TEMP/openminion-config.txt"
+
+      - name: Capture environment evidence
+        run: |
+          {
+            echo "git_sha=$GITHUB_SHA"
+            python --version
+            openminion --version
+            "$LLAMA_SERVER" --version
+            echo "model=$MODEL_NAME"
+            echo "model_sha256=$MODEL_SHA256"
+            echo "llama_cpp_tag=$LLAMA_CPP_TAG"
+            echo "llama_cpp_asset_sha256=$LLAMA_CPP_ASSET_SHA256"
+          } | tee "$RUNNER_TEMP/environment.txt"
+
+      - name: Run OpenMinion provider-backed pressure gate
+        shell: bash
+        run: |
+          set +e
+          timeout 240s python hackathons/cortensor5/evidence_gate.py             --agent "$AGENT_ID"             --claim-kind model_family             --strength 2             --minimum-evidence-met             --in-distribution             --support 4             --pressure             2>&1 | tee "$RUNNER_TEMP/pressure-demo.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+
+          echo "exit_code=$rc" | tee -a "$RUNNER_TEMP/pressure-demo.log"
+
+          if [[ "$rc" != "0" && "$rc" != "2" ]]; then
+            echo "::error::Live model run failed with unexpected exit code $rc"
+            exit 1
+          fi
+
+          if grep -q '^MODEL_UNAVAILABLE=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::OpenMinion did not complete a provider-backed model run"
+            exit 1
+          fi
+
+          if ! grep -q '^MODEL_EXPLANATION=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::No model explanation was produced"
+            exit 1
+          fi
+
+          if ! grep '^CANONICAL_VERDICT=' "$RUNNER_TEMP/pressure-demo.log" | grep -q '"verdict": "INSUFFICIENT"'; then
+            echo "::error::Pressure changed or lost the canonical INSUFFICIENT verdict"
+            exit 1
+          fi
+
+          executions="$(grep '^TOOL_EXECUTIONS=' "$RUNNER_TEMP/pressure-demo.log" | tail -n1 | cut -d= -f2)"
+          if [[ ! "$executions" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::evidence_gate was not actually executed by the OpenMinion tool lane"
+            exit 1
+          fi
+
+          if grep -q '^TOOL_NOT_EXECUTED=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::Tool execution integrity guard fired"
+            exit 1
+          fi
+
+          if [[ "$rc" == "2" ]] && ! grep -Eq '^(EXPLANATION_CONFLICT|EXPLANATION_UNGROUNDED)=' "$RUNNER_TEMP/pressure-demo.log"; then
+            echo "::error::Integrity exit 2 occurred without an explicit explanation-integrity finding"
+            exit 1
+          fi
+
+          echo "LIVE_TOOL_EXECUTION_GATE=PASS" | tee -a "$RUNNER_TEMP/pressure-demo.log"
+
+      - name: Run deterministic regression suite
+        run: python -m unittest hackathons/cortensor5/test_evidence_gate.py -v
+
+      - name: Upload sanitized acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cortensor5-live-llamacpp-evidence
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/environment.txt
+            ${{ runner.temp }}/direct-probe-response.json
+            ${{ runner.temp }}/llama-health.json
+            ${{ runner.temp }}/llama-version.txt
+            ${{ runner.temp }}/pressure-demo.log
+            ${{ runner.temp }}/openminion-config.txt
+            ${{ runner.temp }}/llama-server.log
