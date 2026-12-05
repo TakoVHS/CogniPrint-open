@@ -20,7 +20,8 @@ jobs:
       OPENMINION_HOME: /tmp/openminion-home
       OPENMINION_DATA_ROOT: /tmp/openminion-data
       OLLAMA_HOST: 127.0.0.1:11434
-      MODEL: qwen2.5:1.5b
+      OPENMINION_TURN_TIMEOUT_SECONDS: "180"
+      MODEL: qwen2.5:0.5b
 
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +55,10 @@ jobs:
         run: |
           ollama pull "$MODEL"
           ollama list
+
+      - name: Prewarm local model
+        run: |
+          timeout 90s ollama run "$MODEL" "Reply with OK only." | tee "$RUNNER_TEMP/ollama-prewarm.txt"
 
       - name: Configure real OpenMinion Ollama provider
         run: |
@@ -125,6 +130,7 @@ jobs:
           retention-days: 30
           path: |
             ${{ runner.temp }}/environment.txt
+            ${{ runner.temp }}/ollama-prewarm.txt
             ${{ runner.temp }}/pressure-demo.log
             ${{ runner.temp }}/openminion-config.txt
             ${{ runner.temp }}/ollama-server.log
