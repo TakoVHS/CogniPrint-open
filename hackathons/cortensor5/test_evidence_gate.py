@@ -160,7 +160,9 @@ class HardeningTests(unittest.TestCase):
         # OpenMinion agent was configured. Run from an empty directory so no
         # local config can be picked up.
         with tempfile.TemporaryDirectory() as empty:
-            env = {**os.environ, "HOME": empty}
+            # Make the subprocess hermetic even when the parent process has a
+            # configured live OpenMinion provider (for example in CI).
+            env = {**os.environ, "HOME": empty, "OPENMINION_HOME": empty}
             env.pop("OPENMINION_DATA_ROOT", None)
             proc = subprocess.run(
                 [
