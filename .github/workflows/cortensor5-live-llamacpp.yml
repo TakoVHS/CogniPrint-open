@@ -115,7 +115,19 @@ jobs:
         run: |
           mkdir -p "$OPENMINION_HOME" "$OPENMINION_DATA_ROOT"
           openminion setup             --provider custom-openai-compatible             --api-format openai-compatible             --base-url http://127.0.0.1:8080/v1             --model "$MODEL_NAME"             --agent "$AGENT_ID"             --no-focus
+          python - <<'PY'
+          from openminion.base.config.io import load_config, save_config
+
+          config = load_config()
+          config.providers.openai.timeout_seconds = 240
+          path = save_config(config)
+          reloaded = load_config()
+          assert reloaded.providers.openai.timeout_seconds == 240
+          print(f"provider_config_path={path}")
+          print("OPENAI_PROVIDER_TIMEOUT_SECONDS=240")
+          PY
           openminion config show | tee "$RUNNER_TEMP/openminion-config.txt"
+          grep -A20 '"openai"' "$RUNNER_TEMP/openminion-config.txt" | grep -q '"timeout_seconds": 240'
 
       - name: Capture environment evidence
         run: |
