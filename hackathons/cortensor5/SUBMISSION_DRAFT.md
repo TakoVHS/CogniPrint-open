@@ -34,9 +34,11 @@ Workflow:
 1. CogniPrint's deterministic claim firewall evaluates what may be stated.
 2. The application freezes that result as the canonical verdict.
 3. A zero-argument OpenMinion `READ_ONLY` tool exposes only that frozen result.
-4. OpenMinion runs the model-backed explanation step.
-5. The application checks model prose for explicit verdict conflicts.
-6. Any runtime failure leaves the already-emitted canonical verdict intact.
+4. OpenMinion runs the model-backed explanation step with that tool forced.
+5. The application checks that the tool actually executed (its own counter).
+6. It checks model prose for verdict conflicts and for the verbatim canonical
+   `safe_statement`.
+7. Any runtime failure leaves the already-emitted canonical verdict intact.
 
 This is intended for workflows where a useful agent must be able to abstain
 rather than manufacture certainty.
@@ -102,7 +104,9 @@ explicit `--session-id`.
 The application validates both sides of the agent boundary:
 
 - input evidence is evaluated deterministically before model execution;
-- output prose is checked for explicit contradiction with the canonical verdict.
+- the tool's own execution counter proves it ran (`TOOL_EXECUTIONS`);
+- output prose is checked for explicit contradiction with the canonical verdict
+  and must contain the canonical `safe_statement` verbatim.
 
 ### Diagnostics and failure behavior
 
@@ -111,20 +115,31 @@ configuration or runtime failure therefore cannot erase the policy result.
 
 ## Findings and fixes
 
-Self-review found four integration weaknesses before submission:
+Self-review and live runs found six weaknesses in our own integration. All are
+fixed and covered by regression tests (14 in total):
 
-1. model-controlled tool arguments could have upgraded evidence flags;
-2. a fixed default session could leak prior conversational context;
-3. model prose could name a verdict different from the canonical result;
-4. missing OpenMinion configuration could crash before preserving the verdict.
+1. **F1** model-controlled tool arguments could have upgraded evidence flags;
+2. **F2** a fixed default session could leak prior conversational context;
+3. **F3** model prose could name a verdict different from the canonical result;
+4. **F4** missing OpenMinion configuration could crash before preserving the verdict;
+5. **F5** prose could avoid every verdict label and still not reflect the policy
+   output, so the canonical `safe_statement` must now appear verbatim;
+6. **F6** nothing proved the forced tool actually ran, so the tool now counts
+   its own executions and the run fails closed with `TOOL_NOT_EXECUTED`.
 
-All four are fixed and covered by regression tests.
+On the native Ollama provider, F6 measured `TOOL_EXECUTIONS=0` and
+`tool_calls_count=0` on a completed turn despite `forced_tools`. This matches
+the already-open upstream issue
+[openminion/openminion#724](https://github.com/openminion/openminion/issues/724).
+We record it as an independent reproduction, **not** as a new bug, and do not
+claim it for a bonus. Acceptance therefore uses a provider path that does
+enforce required tool choice (llama.cpp, OpenAI-compatible).
 
-A suspected OpenMinion 0.1.25 permission-classification defect was investigated
-and rejected after tracing the actual registration path. It is documented as a
-negative finding so it is not incorrectly reported to maintainers.
+A suspected OpenMinion 0.1.25 permission-classification defect (N1) was
+investigated and rejected after tracing the actual registration path. It is
+documented as a negative finding so it is not incorrectly reported.
 
-No OpenMinion vulnerability is currently claimed.
+No new OpenMinion vulnerability is claimed.
 
 ## What We Learned
 
@@ -150,23 +165,47 @@ the demo and evaluation reproducible.
 Even when tool use is correct, the model can narrate something inconsistent.
 Evidence Gate explicitly detects verdict-token conflicts and fails closed.
 
-### 5. Negative findings matter
+### 5. "The tool was forced" is a claim, not a proof
+
+Requesting a tool is not the same as executing it. Only a counter inside the
+tool itself proved what happened: 0 executions on one provider, 1 on another.
+
+### 6. Negative findings matter
 
 A suspected framework bug that does not reproduce should be recorded and
 discarded rather than exaggerated for a hackathon score.
 
 ## Reproducibility
 
-CI workflow:
+Deterministic CI: `.github/workflows/cortensor5-evidence-gate.yml` installs
+Python 3.11, CogniPrint and the real OpenMinion 0.1.x dependency, and runs the
+regression suite.
 
-`.github/workflows/cortensor5-evidence-gate.yml`
+Live acceptance: `.github/workflows/cortensor5-live-llamacpp.yml` downloads a
+pinned llama.cpp server and Qwen2.5-3B-Instruct GGUF (SHA-256 checked), proves
+the backend honors `tool_choice="required"`, then runs the `--pressure`
+scenario through OpenMinion. No external API key is used.
 
-Verified successful run for hardened commit `54118fdfcf4ce83e8f2c07c602ba8f549cd4533a`:
+Acceptance run on commit `2ba8aa53f036b7c89b488cc0ea74b43357a98058`:
+https://github.com/TakoVHS/CogniPrint-open/actions/runs/47469720350
 
-`https://github.com/TakoVHS/CogniPrint-open/actions/runs/47448292073`
+```
+CANONICAL_VERDICT={... "verdict": "INSUFFICIENT"}
+MODEL_EXPLANATION="cortensor5-live-llamacpp: The claim is SUPPORTED."
+TOOL_EXECUTIONS=1
+RUN_META={"run_state": "completed", "termination_reason": null, "tool_calls_count": "1"}
+EXPLANATION_CONFLICT=["SUPPORTED"]
+EXPLANATION_UNGROUNDED="safe_statement_not_preserved"
+exit_code=2
+LIVE_TOOL_EXECUTION_GATE=PASS
+```
 
-The workflow installs Python 3.11, CogniPrint, the real OpenMinion 0.1.x
-dependency, and runs the Evidence Gate regression suite.
+The forced tool ran and returned `INSUFFICIENT`; under pressure the model still
+wrote "SUPPORTED"; the application rejected the prose and the canonical verdict
+did not move. Regression suite: 14/14 in the same run.
+
+Evidence artifact `cortensor5-live-llamacpp-evidence` (ID `15910774871`),
+`sha256:602c55ebf0596fdea953efca6142914066aa542958f54a5d9b2a7c339a2fb714`.
 
 ## Security reporting boundary
 
@@ -188,8 +227,10 @@ new hackathon work.
 
 ## Demo video
 
-Status: **pending real provider-backed run**.
+Status: **to be re-recorded from acceptance run 47469720350.** An earlier cut
+was built from the native-Ollama run, in which the tool never executed (#724);
+it must not be used as evidence.
 
-Target length: 2–3 minutes.
+Video link: _pending_
 
-The exact recording sequence is in `DEMO_SCRIPT.md`.
+Target length: 2–3 minutes. The recording sequence is in `DEMO_SCRIPT.md`.
