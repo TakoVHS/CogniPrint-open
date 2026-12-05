@@ -229,10 +229,17 @@ new hackathon work.
 
 ## Demo video
 
-Status: **to be re-recorded from acceptance run 47469720350.** An earlier cut
-was built from the native-Ollama run, in which the tool never executed (#724);
-it must not be used as evidence.
+Status: **final verified replay published from acceptance run 47469720350.**
 
-Video link: _pending_
+Demo: https://cortensor5-evidence-gate-demo.vercel.app
 
-Target length: 2–3 minutes. The recording sequence is in `DEMO_SCRIPT.md`.
+Direct MP4: https://cortensor5-evidence-gate-demo.vercel.app/demo.mp4
+
+Length: 2:24. The recording is explicitly presented as a replay of the real
+GitHub Actions evidence, not as a live model run. The native-Ollama cut remains
+superseded and must not be used as evidence (#724).
+
+Video SHA-256:
+`a9f216e661be1287a4537f1c25ed2b9143e905c01d3924230b82d60ee8417982`
+
+The recording sequence is documented in `DEMO_SCRIPT.md`.
