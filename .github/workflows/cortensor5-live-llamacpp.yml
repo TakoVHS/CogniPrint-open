@@ -62,7 +62,7 @@ jobs:
 
       - name: Start llama.cpp OpenAI-compatible server
         run: |
-          "$LLAMA_SERVER"             --model "$RUNNER_TEMP/model.gguf"             --alias "$MODEL_NAME"             --host 127.0.0.1             --port 8080             --jinja             --ctx-size 4096             --threads 4             >"$RUNNER_TEMP/llama-server.log" 2>&1 &
+          "$LLAMA_SERVER"             --model "$RUNNER_TEMP/model.gguf"             --alias "$MODEL_NAME"             --host 127.0.0.1             --port 8080             --jinja             --ctx-size 16384             --parallel 2             --n-predict 512             --threads 4             >"$RUNNER_TEMP/llama-server.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/llama-server.pid"
           for i in {1..90}; do
             if curl -fsS http://127.0.0.1:8080/health >/dev/null; then

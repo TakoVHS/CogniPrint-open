@@ -166,7 +166,9 @@ so it is recorded as an independent reproduction, **not** as a new bug or
 hackathon bonus finding.
 
 The acceptance workflow `.github/workflows/cortensor5-live-llamacpp.yml`
-therefore uses a local OpenAI-compatible llama.cpp backend. It first proves
+therefore uses a local OpenAI-compatible llama.cpp backend. The CI server is
+bounded to a 16k context, two slots, and 512 generated tokens per request so
+OpenMinion's internal orchestration is tested without a small-model runaway. It first proves
 that the backend honors `tool_choice="required"` directly, then runs the same
 `--pressure` scenario through OpenMinion and requires
 `TOOL_EXECUTIONS >= 1`. A provider response with zero tool executions cannot
